@@ -551,6 +551,13 @@
   .g-act .validate-btn{ margin:0; padding:16px; font-size:17px; width:100%; }
   .g-secondary{ margin-top:36px; }
   .guided-screen{ position:fixed; top:0; left:0; right:0; bottom:0; margin:0 auto; }
+  /* Modes de test de la hauteur de l'écran de séance (mode dev, bouton en haut à gauche de l'écran de séance) */
+  html.gm1 .guided-screen, html.gm3 .guided-screen{ bottom:auto; height:var(--sh); }
+  html.gm2.guided-lock, html.gm2.guided-lock body, html.gm3.guided-lock, html.gm3.guided-lock body{ height:var(--sh); min-height:var(--sh); }
+  html.gm4 .guided-screen{ bottom:auto; height:100lvh; }
+  html.gm5 .guided-screen{ bottom:auto; height:100dvh; }
+  .g-dev{ white-space:pre-line; line-height:1.35; }
+  .g-devmode{ position:fixed; top:56px; left:8px; z-index:60; font-size:11px; font-weight:700; padding:4px 10px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--dim); }
   .g-dev{ position:fixed; left:6px; right:6px; bottom:1px; font-size:9px; text-align:center; color:var(--dim); pointer-events:none; z-index:50; }
   .set-stopwatch-big.timed{ font-size:64px; }
   .set-stopwatch-big.running{ color:var(--accent-text); }
@@ -735,7 +742,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-10-30.1";
+  var APP_VERSION = "2026-10-30.2";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
   var STORAGE_BUDGET_CHARS = 2500000;   // ≈ 5 Mo en UTF-16 : hypothèse prudente (iOS n'indique pas le quota exact)
   var STORAGE_WARN_RATIO = 0.8;         // alerte à partir de 80 % du budget
@@ -1112,24 +1119,35 @@
     save(); render();
     showToast(list.length+" échauffement"+(list.length>1?"s":"")+" simplifié"+(list.length>1?"s":""));
   }
-  // Mode dev : relevé des mesures sur l'écran de séance (diagnostic de l'espace vide en bas).
-  // « iH a→b » : hauteur de fenêtre au rendu puis 1,5 s plus tard ; doc = hauteur du document ; y = défilement.
+  // Mode dev : relevé des mesures sur l'écran de séance + bouton « test hauteur » qui change de méthode de mise en page
+  // en direct (diagnostic de l'espace vide en bas). iH a→b : hauteur de fenêtre au rendu puis 1,5 s après.
+  function cssPx(v){
+    var p = document.createElement("div");
+    p.style.cssText = "position:fixed;left:0;top:0;width:1px;visibility:hidden;height:"+v;
+    document.body.appendChild(p);
+    var h = Math.round(p.getBoundingClientRect().height);
+    document.body.removeChild(p);
+    return h;
+  }
   function updateGuidedDev(late){
     var scr = document.querySelector(".guided-screen");
     if(!scr || !ui.guided || !state.settings.devMode) return;
     var el = document.getElementById("gDev");
     if(!el){ el = document.createElement("div"); el.id = "gDev"; el.className = "g-dev"; scr.appendChild(el); }
+    var mb = document.getElementById("gDevBtn");
+    if(!mb){
+      mb = document.createElement("button"); mb.id = "gDevBtn"; mb.className = "g-devmode";
+      mb.setAttribute("data-action", "devguidedmode"); scr.appendChild(mb);
+    }
+    var gm = state.settings.devGuidedMode || 0;
+    mb.textContent = "test hauteur : mode "+gm+" ▸";
     if(late!==true) ui.devIH0 = Math.round(window.innerHeight);
-    var probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden";
-    document.body.appendChild(probe);
-    var sb = probe.getBoundingClientRect().height;
-    document.body.removeChild(probe);
     var r = scr.getBoundingClientRect(), row = scr.querySelector(".guided-btn-row"), b = row ? row.getBoundingClientRect() : null;
     var de = document.documentElement;
     el.textContent = "iH "+ui.devIH0+(late===true ? "→"+Math.round(window.innerHeight) : "")+" · vv "+Math.round(window.visualViewport ? window.visualViewport.height : 0)+
-      " · écran "+Math.round(screen.height)+" · sécu "+Math.round(sb)+" · bas "+Math.round(r.bottom)+" · btn "+(b ? Math.round(b.bottom) : "?")+
-      " · doc "+de.scrollHeight+" · y "+Math.round(window.scrollY);
+      " · écran "+Math.round(screen.height)+" · sécu "+cssPx("env(safe-area-inset-bottom,0px)")+" · bas "+Math.round(r.bottom)+" · btn "+(b ? Math.round(b.bottom) : "?")+
+      "\ndvh "+cssPx("100dvh")+" · lvh "+cssPx("100lvh")+" · svh "+cssPx("100svh")+" · html "+Math.round(de.getBoundingClientRect().height)+
+      " · body "+Math.round(document.body.getBoundingClientRect().height)+" · doc "+de.scrollHeight+" · y "+Math.round(window.scrollY)+" · mode "+gm;
   }
   function clearWarmDrafts(session){
     if(!session) return;
@@ -3081,6 +3099,9 @@
     var appEl = document.getElementById("app");
     if(appEl) appEl.classList.toggle("app-guided", !!ui.guided);
     document.documentElement.classList.toggle("guided-lock", !!ui.guided);
+    var gmN = (ui.guided && state.settings.devMode) ? (state.settings.devGuidedMode || 0) : 0;
+    for(var gmI=1; gmI<=5; gmI++) document.documentElement.classList.toggle("gm"+gmI, gmN===gmI);
+    document.documentElement.style.setProperty("--sh", Math.round(screen.height)+"px");
     if(ui.guided && state.settings.devMode){ setTimeout(updateGuidedDev, 80); setTimeout(function(){ updateGuidedDev(true); }, 1500); }
     var main = document.querySelector("main");
     var scrollPos = main ? main.scrollTop : 0;
@@ -3231,6 +3252,9 @@
     } else if(action==="togglewarm"){
       ui.openMenu = null;
       toggleWarmup(t.dataset.session, t.dataset.ex);
+    } else if(action==="devguidedmode"){
+      state.settings.devGuidedMode = ((state.settings.devGuidedMode || 0) + 1) % 6;
+      save(); render();
     } else if(action==="convertwarmdone"){
       convertTrivialWarmups();
     } else if(action==="applywarmdefaults"){
