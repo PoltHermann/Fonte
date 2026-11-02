@@ -452,8 +452,9 @@
   .undo-toast button{ border:none; border-radius:999px; background:var(--accent); color:#fff; font-weight:800; font-size:14px; min-height:40px; padding:0 18px; }
 
   /* --- mode séance : plein écran, sans barres, sans scroll --- */
-  html.guided-lock, html.guided-lock body{ height:100%; overscroll-behavior:none; }
-  html.guided-lock body{ min-height:calc(100% + 2px); }
+  /* Séance : sans cela iOS (appli installée) réduit la hauteur de mise en page de 57-59 pt (mesuré : 795 au lieu de 852) et l'écran s'arrête trop haut.
+     --sh = hauteur réelle de l'écran (portrait, appli installée), sinon 100 %. */
+  html.guided-lock, html.guided-lock body{ height:var(--sh, 100%); min-height:var(--sh, 100%); overscroll-behavior:none; }
   #app.app-guided{ height:100vh; height:100dvh; min-height:0; overflow:hidden; }
   #app.app-guided .topbar, #app.app-guided .tabbar{ display:none; }
   #app.app-guided main{ padding:0; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
@@ -551,13 +552,7 @@
   .g-act .validate-btn{ margin:0; padding:16px; font-size:17px; width:100%; }
   .g-secondary{ margin-top:36px; }
   .guided-screen{ position:fixed; top:0; left:0; right:0; bottom:0; margin:0 auto; }
-  /* Modes de test de la hauteur de l'écran de séance (mode dev, bouton en haut à gauche de l'écran de séance) */
-  html.gm1 .guided-screen, html.gm3 .guided-screen{ bottom:auto; height:var(--sh); }
-  html.gm2.guided-lock, html.gm2.guided-lock body, html.gm3.guided-lock, html.gm3.guided-lock body{ height:var(--sh); min-height:var(--sh); }
-  html.gm4 .guided-screen{ bottom:auto; height:100lvh; }
-  html.gm5 .guided-screen{ bottom:auto; height:100dvh; }
   .g-dev{ white-space:pre-line; line-height:1.35; }
-  .g-devmode{ position:fixed; top:56px; left:8px; z-index:60; font-size:11px; font-weight:700; padding:4px 10px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--dim); }
   .g-dev{ position:fixed; left:6px; right:6px; bottom:1px; font-size:9px; text-align:center; color:var(--dim); pointer-events:none; z-index:50; }
   .set-stopwatch-big.timed{ font-size:64px; }
   .set-stopwatch-big.running{ color:var(--accent-text); }
@@ -742,7 +737,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-10-30.2";
+  var APP_VERSION = "2026-11-02.1";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
   var STORAGE_BUDGET_CHARS = 2500000;   // ≈ 5 Mo en UTF-16 : hypothèse prudente (iOS n'indique pas le quota exact)
   var STORAGE_WARN_RATIO = 0.8;         // alerte à partir de 80 % du budget
@@ -1134,20 +1129,13 @@
     if(!scr || !ui.guided || !state.settings.devMode) return;
     var el = document.getElementById("gDev");
     if(!el){ el = document.createElement("div"); el.id = "gDev"; el.className = "g-dev"; scr.appendChild(el); }
-    var mb = document.getElementById("gDevBtn");
-    if(!mb){
-      mb = document.createElement("button"); mb.id = "gDevBtn"; mb.className = "g-devmode";
-      mb.setAttribute("data-action", "devguidedmode"); scr.appendChild(mb);
-    }
-    var gm = state.settings.devGuidedMode || 0;
-    mb.textContent = "test hauteur : mode "+gm+" ▸";
     if(late!==true) ui.devIH0 = Math.round(window.innerHeight);
     var r = scr.getBoundingClientRect(), row = scr.querySelector(".guided-btn-row"), b = row ? row.getBoundingClientRect() : null;
     var de = document.documentElement;
     el.textContent = "iH "+ui.devIH0+(late===true ? "→"+Math.round(window.innerHeight) : "")+" · vv "+Math.round(window.visualViewport ? window.visualViewport.height : 0)+
       " · écran "+Math.round(screen.height)+" · sécu "+cssPx("env(safe-area-inset-bottom,0px)")+" · bas "+Math.round(r.bottom)+" · btn "+(b ? Math.round(b.bottom) : "?")+
       "\ndvh "+cssPx("100dvh")+" · lvh "+cssPx("100lvh")+" · svh "+cssPx("100svh")+" · html "+Math.round(de.getBoundingClientRect().height)+
-      " · body "+Math.round(document.body.getBoundingClientRect().height)+" · doc "+de.scrollHeight+" · y "+Math.round(window.scrollY)+" · mode "+gm;
+      " · body "+Math.round(document.body.getBoundingClientRect().height)+" · doc "+de.scrollHeight+" · y "+Math.round(window.scrollY);
   }
   function clearWarmDrafts(session){
     if(!session) return;
@@ -3099,9 +3087,9 @@
     var appEl = document.getElementById("app");
     if(appEl) appEl.classList.toggle("app-guided", !!ui.guided);
     document.documentElement.classList.toggle("guided-lock", !!ui.guided);
-    var gmN = (ui.guided && state.settings.devMode) ? (state.settings.devGuidedMode || 0) : 0;
-    for(var gmI=1; gmI<=5; gmI++) document.documentElement.classList.toggle("gm"+gmI, gmN===gmI);
-    document.documentElement.style.setProperty("--sh", Math.round(screen.height)+"px");
+    var standalone = window.navigator.standalone===true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var portrait = window.innerHeight >= window.innerWidth;
+    document.documentElement.style.setProperty("--sh", (standalone && portrait) ? Math.round(screen.height)+"px" : "100%");
     if(ui.guided && state.settings.devMode){ setTimeout(updateGuidedDev, 80); setTimeout(function(){ updateGuidedDev(true); }, 1500); }
     var main = document.querySelector("main");
     var scrollPos = main ? main.scrollTop : 0;
@@ -3252,9 +3240,6 @@
     } else if(action==="togglewarm"){
       ui.openMenu = null;
       toggleWarmup(t.dataset.session, t.dataset.ex);
-    } else if(action==="devguidedmode"){
-      state.settings.devGuidedMode = ((state.settings.devGuidedMode || 0) + 1) % 6;
-      save(); render();
     } else if(action==="convertwarmdone"){
       convertTrivialWarmups();
     } else if(action==="applywarmdefaults"){
