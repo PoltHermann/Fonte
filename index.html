@@ -24,7 +24,7 @@
     --accent-dim:#3a1f19;
     --success:#3aa15c;
     --success-dim: rgba(58,161,92,0.14);
-    --warm:#34d399; --warm-dim:rgba(52,211,153,0.13); --on-warm:#06281c;
+    --warm:#34d399; --warm-dim:rgba(52,211,153,0.13); --on-warm:#06281c; --rest:#5aa9ff;
     --cat-echauffement:#e8b923;
     --cat-musculation:#e5482c;
     --cat-calisthenie:#3f7fe3;
@@ -47,7 +47,7 @@
     --accent-dim:#fbe0d9;
     --success:#2f8f52;
     --success-dim: rgba(47,143,82,0.12);
-    --warm:#047857; --warm-dim:rgba(4,120,87,0.10); --on-warm:#ffffff;
+    --warm:#047857; --warm-dim:rgba(4,120,87,0.10); --on-warm:#ffffff; --rest:#1a5fc4;
   }
   body{ transition: background-color .2s ease, color .2s ease; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -400,7 +400,7 @@
   .guided-log.rest-flash{ animation: restFlash .7s ease; border-radius:20px; }
 
   .rest-label{ font-size:13px; text-transform:uppercase; letter-spacing:0.08em; color:var(--dim-2); margin-bottom:8px; }
-  .rest-countdown{ font-size:96px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--accent); margin-bottom:12px; letter-spacing:-0.03em; }
+  .rest-countdown{ font-size:96px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--rest); margin-bottom:12px; letter-spacing:-0.03em; }
   .rest-next{ font-size:14px; color:var(--dim); margin-bottom:24px; }
 
   .guided-done-icon{ font-size:48px; color:var(--success); margin-bottom:10px; }
@@ -460,7 +460,7 @@
   #app.app-guided main{ padding:0; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
   .guided-screen{
     flex:1; min-height:0; display:flex; flex-direction:column; width:100%; max-width:430px; margin:0 auto; text-align:center;
-    padding:calc(var(--safe-t) + 12px) 18px max(14px, calc(var(--safe-b) * 0.5 + 4px));
+    padding:calc(var(--safe-t) + 28px) 18px max(34px, calc(var(--safe-b) * 0.5 + 24px));
   }
   .g-top{ flex:none; display:flex; flex-direction:column; align-items:center; gap:8px; }
   .g-top .guided-progress-wrap{ margin:0; width:100%; }
@@ -488,11 +488,17 @@
   .g-mid.rest-flash{ animation:restFlash .7s ease; border-radius:20px; }
   .g-mid.rest-flash .guided-ex-name{ animation:restFlashText .5s ease; }
   .g-bottom{ flex:none; display:flex; flex-direction:column; gap:10px; width:100%; }
-  .g-bottom .guided-note{ margin:0; text-align:left; }
+  .g-bottom .guided-note{ margin:0 0 18px; text-align:left; max-height:104px; overflow-y:auto; }
   .g-bottom .guided-btn-row{ margin:0; }
-  .guided-btn{ min-height:38px; font-size:12px; padding:10px 12px; }
+  .guided-btn{ min-height:56px; font-size:17px; font-weight:800; padding:14px 12px; }
   .guided-ex-name{ font-size:26px; line-height:1.15; margin:0 0 4px; }
-  .g-set{ font-size:22px; font-weight:800; color:var(--accent-text); }
+  .g-set{ font-size:16px; font-weight:700; color:var(--dim); }
+  .g-last{ font-size:15px; color:var(--dim); margin:2px 0 6px; }
+  .g-big{ font-size:30px; font-weight:800; line-height:1.1; padding:8px 18px; margin:4px auto 4px; border:2px solid var(--border); border-radius:14px; display:inline-block; }
+  .g-big small{ font-size:15px; font-weight:600; color:var(--dim); }
+  .g-next .n3{ font-size:22px !important; font-weight:800; color:var(--chalk) !important; }
+  .g-next .n4{ display:block; font-size:15px; color:var(--dim); margin-top:2px; }
+  .validate-btn{ background:#cf3a1d; }
   .g-hint{ font-size:14px; color:var(--dim); margin:2px 0 8px; }
   .g-mid .set-stopwatch-big{ margin:0 0 12px; }
   .g-mid .stepper-row{ width:100%; margin-bottom:10px; }
@@ -540,8 +546,47 @@
   .g-mid.rest .g-undo{ margin-top:14px; }
   .g-bottom .validate-btn{ margin:0; padding:16px; font-size:17px; width:100%; }
   .g-bottom .g-undo{ margin:0; align-self:center; }
+  /* Repos : le compte à rebours est centré sur l'ÉCRAN (axes horizontal et vertical) ; libellé au-dessus, « Ensuite » en dessous. */
+  @media (min-height:760px){
+    .guided-screen .g-mid.rest{ display:block; position:static; }
+    .guided-screen .g-mid.rest .rest-countdown{ position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); margin:0; text-align:center; line-height:1; }
+    .guided-screen .g-mid.rest .rest-label{ position:absolute; left:0; right:0; top:50%; transform:translateY(calc(-50% - 66px)); margin:0; text-align:center; }
+    .guided-screen .g-mid.rest .g-after{ position:absolute; left:0; right:0; top:50%; transform:translateY(60px); padding:0 18px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; }
+  }
   .g-undo{ display:inline-flex; align-items:center; justify-content:center; gap:7px; }
   .g-undo.ghost{ visibility:hidden; pointer-events:none; }
+  .g-mid.rest{ position:relative; }
+  .rest-adj{ position:absolute; top:50%; transform:translateY(-50%); width:60px; height:60px; padding:0; border-radius:50%; border:1.5px solid var(--rest); background:transparent; color:var(--rest); font-size:17px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .rest-adj-l{ left:18px; }
+  .rest-adj-r{ right:18px; }
+  .g-sec-row{ display:flex; gap:8px; align-items:center; justify-content:center; width:100%; }
+  .g-sec-row .g-undo{ margin:0; flex:1; padding:0 10px; font-size:13px; }
+  .g-adjust{ flex:none; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--chalk); font-size:14px; font-weight:800; }
+  .adj-modal{ max-height:88vh; overflow-y:auto; }
+  .adj-tabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .adj-tabs button{ flex:1; padding:9px 8px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--dim); font-size:13px; font-weight:700; }
+  .adj-tabs button.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .adj-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .adj-label{ font-size:14px; color:var(--dim); font-weight:600; }
+  .adj-ctl{ display:flex; align-items:center; gap:10px; }
+  .adj-ctl button{ width:44px; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--chalk); font-size:22px; font-weight:800; padding:0; }
+  .adj-val{ min-width:52px; text-align:center; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--chalk); }
+  .adj-link{ background:none; border:0; color:var(--rest); font-size:13px; font-weight:700; padding:6px 0; text-align:left; }
+  .adj-switch{ display:flex; align-items:center; gap:10px; margin-top:12px; font-size:14px; color:var(--chalk); }
+  .adj-note{ width:100%; margin-top:6px; }
+  .g-btnrow{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .g-top .g-btnrow .howto-btn{ font-size:14px; padding:0 14px; }
+  .rules-edit{ min-height:300px; }
+  .exercise-card.disabled{ opacity:.72; border-style:dashed; }
+  .dis-btn{ padding:8px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--chalk); font-size:13px; font-weight:800; }
+  .dis-acc{ display:flex; align-items:center; gap:10px; width:100%; margin:14px 0 8px; padding:12px 16px; border:1.5px dashed var(--border); border-radius:var(--radius); background:transparent; color:var(--dim); text-align:left; font-size:15px; cursor:pointer; }
+  .dis-acc-title{ font-weight:800; }
+  .dis-acc.open .chevron{ transform:rotate(90deg); }
+  .warm-acc{ display:flex; align-items:center; gap:10px; width:100%; margin:12px 0 10px; padding:14px 16px; border:1.5px solid var(--warm); border-radius:var(--radius); background:var(--warm-dim); color:var(--chalk); text-align:left; font-size:15px; cursor:pointer; }
+  .warm-acc-title{ font-weight:800; color:var(--warm); }
+  .warm-acc-sum{ margin-left:auto; font-size:13px; font-weight:600; color:var(--dim); }
+  .warm-acc.open .chevron{ transform:rotate(90deg); }
+  .warm-acc-body{ margin-bottom:6px; }
   .warm-sum{ display:block; margin-top:2px; font-size:12px; font-weight:600; color:var(--dim); }
   .card-menu{ margin-bottom:12px; }
   .ex-sticky{ position:sticky; top:var(--topbar-h, 0px); z-index:6; margin:-16px -16px 8px; padding:12px 16px 8px; background:var(--bg); }
@@ -552,8 +597,6 @@
   .g-act .validate-btn{ margin:0; padding:16px; font-size:17px; width:100%; }
   .g-secondary{ margin-top:36px; }
   .guided-screen{ position:fixed; top:0; left:0; right:0; bottom:0; margin:0 auto; }
-  .g-dev{ white-space:pre-line; line-height:1.35; }
-  .g-dev{ position:fixed; left:6px; right:6px; bottom:1px; font-size:9px; text-align:center; color:var(--dim); pointer-events:none; z-index:50; }
   .set-stopwatch-big.timed{ font-size:64px; }
   .set-stopwatch-big.running{ color:var(--accent-text); }
   .ico{ width:18px; height:18px; flex:none; vertical-align:-3px; }
@@ -737,7 +780,9 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-11-02.1";
+  var APP_VERSION = "2026-11-22.1";
+  // Règles de progression : texte global, modifiable depuis l'écran de séance (settings.progressionRules).
+  var DEFAULT_PROGRESSION_RULES = "La règle de progression à appliquer\nPour tes exercices avec une cible de 8 à 10 répétitions :\nSi tu fais 8 répétitions propres, garde la même charge.\nSi tu atteins 10 répétitions sur toutes les séries, avec environ 1 à 2 répétitions encore possibles, augmente légèrement la charge à la prochaine séance.\nSi tu perds trop de répétitions d'une série à l'autre, ou si la technique se dégrade, conserve la charge et ajuste le repos.\nPour la presse, avec une cible de 10 à 12 répétitions, applique la même règle sur cette plage.";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
   var STORAGE_BUDGET_CHARS = 2500000;   // ≈ 5 Mo en UTF-16 : hypothèse prudente (iOS n'indique pas le quota exact)
   var STORAGE_WARN_RATIO = 0.8;         // alerte à partir de 80 % du budget
@@ -779,6 +824,7 @@
       seenIds[en.id] = true;
       if(!Array.isArray(en.sets)){ en.sets = []; repairedCount++; }
       if(en.warmup!==undefined && en.warmup!==true) delete en.warmup;
+      if(en.disabled!==undefined && en.disabled!==true) delete en.disabled;
       if(!isObj(en.target)){
         var ex = null;
         for(var i=0;i<exercises.length;i++) if(exercises[i].id===en.exerciseId){ ex = exercises[i]; break; }
@@ -953,6 +999,12 @@
     }
     save();
   }
+  if(state.settings.exerciseNotesLinked!==true){
+    var linkedN = migrateLinkedNotes();
+    state.settings.exerciseNotesLinked = true;
+    if(linkedN>0 && !loadNotice) loadNotice = {title:"Notes liées par exercice", text:"Les notes et les réglages (repos, charge, répétitions) sont maintenant partagés entre toutes les séances où un exercice apparaît. "+linkedN+" exercice"+(linkedN>1?"s":"")+" avaient des notes différentes selon les séances : elles ont été regroupées (séparées par ———)."};
+    save();
+  }
   if(repairedCount>0 || idsAssigned>0){
     if(repairedCount>0 && !loadNotice) loadNotice = {title:"Données réparées", text:"Des éléments incomplets ont été corrigés ou retirés ("+repairedCount+"). Vérifie tes séances et pense à exporter une sauvegarde."};
     save();
@@ -1004,13 +1056,18 @@
       target = ex.lastTarget ? {sets:ex.lastTarget.sets, reps:ex.lastTarget.reps, weight:ex.lastTarget.weight, rest:ex.lastTarget.rest||restDefault, restAfter:ex.lastTarget.restAfter} : {sets:DEFAULT_TARGET.sets, reps:DEFAULT_TARGET.reps, weight:DEFAULT_TARGET.weight, rest:restDefault};
     }
     if(isBodyweight(ex) && !ex.lastTarget) target.weight = 0;
-    return {id:uid(), exerciseId:exId, target:target, note:"", sets:[]};
+    return {id:uid(), exerciseId:exId, target:target, note:(ex.note||""), sets:[]};
   }
   // ── Échauffement intégré à la séance ─────────────────────────────────────────
   // Une entrée de séance marquée `warmup:true` est un exercice d'échauffement : même moteur
   // guidé que les autres exercices, mais JAMAIS écrit dans l'historique (ni records, ni volume,
   // ni « dernière charge »). Ces entrées sont toujours regroupées EN TÊTE de la séance.
   function isWarmEntry(e){ return !!(e && e.warmup===true); }
+  // Exercice « désactivé » (entry.disabled) : il reste dans la séance avec sa place, ses notes et ses réglages (en mémoire),
+  // mais n'est plus proposé en séance ni compté tant qu'on ne le réactive pas.
+  function isActiveEntry(e){ return !(e && e.disabled===true); }
+  function activeEntries(session){ return session.entries.filter(isActiveEntry); }
+  function activeWarmCount(session){ var n = 0; session.entries.forEach(function(e){ if(isWarmEntry(e) && isActiveEntry(e)) n++; }); return n; }
   function warmCount(session){
     var n = 0;
     for(var i=0;i<session.entries.length;i++){ if(isWarmEntry(session.entries[i])) n++; else break; }
@@ -1033,7 +1090,11 @@
     w.entries.forEach(function(me){
       if(!getExercise(me.exerciseId)) return;
       // Le même exercice peut exister en standard ET en échauffement ; on évite seulement d'insérer deux fois le même modèle.
-      if(loc.session.entries.some(function(x){ return isWarmEntry(x) && x.exerciseId===me.exerciseId; })){ res.skipped++; return; }
+      var sameWarm = loc.session.entries.filter(function(x){ return isWarmEntry(x) && x.exerciseId===me.exerciseId; })[0];
+      if(sameWarm){
+        if(isActiveEntry(sameWarm)) res.skipped++; else { delete sameWarm.disabled; res.added++; }
+        return;
+      }
       insertWarmEntry(loc.session, {id:uid(), exerciseId:me.exerciseId, target:JSON.parse(JSON.stringify(me.target || {})), note:"", sets:[]});
       res.added++;
     });
@@ -1060,6 +1121,7 @@
         if(left.length<2) left.forEach(function(x){ x.supersetId = null; });
       }
       e.warmup = true;
+      ui.warmOpen = ui.warmOpen || {}; ui.warmOpen[sessionId] = true;      // on voit tout de suite où elle est passée
       arrE.splice(warmCount(session), 0, e);        // fin du bloc d'échauffement
     }
     save(); render();
@@ -1081,13 +1143,13 @@
   }
   // « 1/2 », « 2/2 »… quand le même exercice figure plusieurs fois dans la même partie (échauffement / séance).
   function dupTag(session, e){
-    var same = session.entries.filter(function(x){ return x.exerciseId===e.exerciseId && isWarmEntry(x)===isWarmEntry(e); });
+    var same = session.entries.filter(function(x){ return isActiveEntry(x) && x.exerciseId===e.exerciseId && isWarmEntry(x)===isWarmEntry(e); });
     return same.length<2 ? '' : ' <span class="dup-tag">'+(same.indexOf(e)+1)+'/'+same.length+'</span>';
   }
   // Exercice (standard) jamais réalisé : on propose les valeurs de l'objectif plutôt que 20 kg / 8 reps.
   function seedGuidedDrafts(session){
     session.entries.forEach(function(en){
-      if(isWarmEntry(en)) return;       // l'échauffement est amorcé série par série à l'écran
+      if(isWarmEntry(en) || !isActiveEntry(en)) return;       // l'échauffement est amorcé série par série à l'écran
       var exN = getExercise(en.exerciseId);
       if(exN && !isCardio(exN) && exN.lastWeight===undefined && exN.lastReps===undefined){
         var tg = en.target || {};
@@ -1113,29 +1175,6 @@
     list.forEach(function(en){ en.target = en.target || {}; en.target.mode = "done"; });
     save(); render();
     showToast(list.length+" échauffement"+(list.length>1?"s":"")+" simplifié"+(list.length>1?"s":""));
-  }
-  // Mode dev : relevé des mesures sur l'écran de séance + bouton « test hauteur » qui change de méthode de mise en page
-  // en direct (diagnostic de l'espace vide en bas). iH a→b : hauteur de fenêtre au rendu puis 1,5 s après.
-  function cssPx(v){
-    var p = document.createElement("div");
-    p.style.cssText = "position:fixed;left:0;top:0;width:1px;visibility:hidden;height:"+v;
-    document.body.appendChild(p);
-    var h = Math.round(p.getBoundingClientRect().height);
-    document.body.removeChild(p);
-    return h;
-  }
-  function updateGuidedDev(late){
-    var scr = document.querySelector(".guided-screen");
-    if(!scr || !ui.guided || !state.settings.devMode) return;
-    var el = document.getElementById("gDev");
-    if(!el){ el = document.createElement("div"); el.id = "gDev"; el.className = "g-dev"; scr.appendChild(el); }
-    if(late!==true) ui.devIH0 = Math.round(window.innerHeight);
-    var r = scr.getBoundingClientRect(), row = scr.querySelector(".guided-btn-row"), b = row ? row.getBoundingClientRect() : null;
-    var de = document.documentElement;
-    el.textContent = "iH "+ui.devIH0+(late===true ? "→"+Math.round(window.innerHeight) : "")+" · vv "+Math.round(window.visualViewport ? window.visualViewport.height : 0)+
-      " · écran "+Math.round(screen.height)+" · sécu "+cssPx("env(safe-area-inset-bottom,0px)")+" · bas "+Math.round(r.bottom)+" · btn "+(b ? Math.round(b.bottom) : "?")+
-      "\ndvh "+cssPx("100dvh")+" · lvh "+cssPx("100lvh")+" · svh "+cssPx("100svh")+" · html "+Math.round(de.getBoundingClientRect().height)+
-      " · body "+Math.round(document.body.getBoundingClientRect().height)+" · doc "+de.scrollHeight+" · y "+Math.round(window.scrollY);
   }
   function clearWarmDrafts(session){
     if(!session) return;
@@ -1165,6 +1204,14 @@
   function addExerciseToSession(sessionId, exId){
     var loc = findSession(sessionId);
     if(!loc) return;
+    var exAdd = getExercise(exId), wantWarm = !!(exAdd && exAdd.cat==="Échauffement");
+    var offE = loc.session.entries.filter(function(x){ return !isActiveEntry(x) && x.exerciseId===exId && isWarmEntry(x)===wantWarm; })[0];
+    if(offE){
+      delete offE.disabled; save();
+      ui.tab = "seance"; ui.activeDay = loc.day.id; ui.activeSession = sessionId; ui.openExercise = offE.id;
+      render(); showToast("Exercice réactivé (il était désactivé dans cette séance)");
+      return;
+    }
     var already = loc.session.entries.some(function(x){ return x.exerciseId===exId; });
     var ne = makeEntry(exId), exN = getExercise(exId);
     // Un exercice de catégorie « Échauffement » arrive d'office dans le bloc d'échauffement (vert).
@@ -1271,9 +1318,17 @@
   function guidedSource(){
     if(!ui.guided) return null;
     var loc = findSession(ui.guided.sessionId);
-    return loc ? loc.session : null;
+    if(!loc) return null;
+    var s = loc.session;
+    var act = s.entries.filter(isActiveEntry);
+    var def = (ui.guided.deferred||[]);
+    if(def.length){            // exercices reportés « pour aujourd'hui » : passés en fin de liste, données intactes
+      var tail = [];
+      def.forEach(function(id){ act.forEach(function(en){ if(en.id===id && !isWarmEntry(en)) tail.push(en); }); });
+      act = act.filter(function(en){ return tail.indexOf(en)<0; }).concat(tail);
+    }
+    return {id:s.id, name:s.name, entries:act};
   }
-  // Couleur à afficher : pendant un repos, celle de l'exercice qui vient de se terminer.
   function gWarmView(){
     if(!ui.guided) return false;
     if(ui.guided.phase==="rest" && ui.guided.restFromWarm!==undefined) return !!ui.guided.restFromWarm;
@@ -1374,7 +1429,7 @@
     hist.forEach(function(h){ state.history.push(h); });
     save(); render();
   }
-  function setTarget(sessionId, exId, prop, value){
+  function setTarget(sessionId, exId, prop, value, local){
     var loc = findSession(sessionId);
     if(!loc) return;
     var e = entryFor(loc.session, exId);
@@ -1400,6 +1455,7 @@
       setProp(e.target, prop, value);
       ex.lastTarget = {sets:e.target.sets, reps:e.target.reps, weight:e.target.weight, rest:e.target.rest, restAfter:e.target.restAfter};
     }
+    if(!local) syncSharedTarget(e, prop, value);
     save(); render();
   }
   function resetSession(sessionId){
@@ -1415,12 +1471,52 @@
     loc.session.name = name;
     save(); render();
   }
+  // Réglages partagés par TOUTES les entrées « séance » d'un même exercice (toutes séances de la semaine) :
+  // note, repos entre séries, repos avant l'exercice suivant, répétitions, charge (+ durée/vitesse/distance en cardio).
+  // Le nombre de séries reste propre à chaque séance. Les échauffements ont leurs propres réglages.
+  var SHARED_TARGET_PROPS = ["reps", "weight", "rest", "restAfter", "duration", "speed", "distance"];
+  function sharedEntries(exId, except){
+    var out = [];
+    state.days.forEach(function(d){ d.sessions.forEach(function(s){ s.entries.forEach(function(en){
+      if(en!==except && en.exerciseId===exId && !isWarmEntry(en)) out.push(en);
+    }); }); });
+    return out;
+  }
+  function syncSharedTarget(e, prop, value){
+    if(isWarmEntry(e) || SHARED_TARGET_PROPS.indexOf(prop)<0) return;
+    sharedEntries(e.exerciseId, e).forEach(function(o){ if(!o.target) o.target = {}; setProp(o.target, prop, value); });
+  }
+  // Migration (1×) : si les notes diffèrent d'une séance à l'autre, on les regroupe (séparées par « ——— ») pour ne rien perdre.
+  function migrateLinkedNotes(){
+    var by = {}, order = [], conflicts = 0;
+    state.days.forEach(function(d){ d.sessions.forEach(function(s){ s.entries.forEach(function(en){
+      if(isWarmEntry(en)) return;
+      if(!by[en.exerciseId]){ by[en.exerciseId] = {entries:[], notes:[]}; order.push(en.exerciseId); }
+      var g = by[en.exerciseId]; g.entries.push(en);
+      var t = (en.note||"").trim();
+      if(t && g.notes.indexOf(t)<0) g.notes.push(t);
+    }); }); });
+    order.forEach(function(id){
+      var g = by[id], ex = getExercise(id);
+      if(!ex) return;
+      var merged = g.notes.join("\n———\n");
+      if(!merged && typeof ex.note==="string") merged = ex.note;
+      if(g.notes.length>1) conflicts++;
+      if(merged){ ex.note = merged; g.entries.forEach(function(en){ en.note = merged; }); }
+    });
+    return conflicts;
+  }
   function setNote(sessionId, exId, note){
     var loc = findSession(sessionId);
     if(!loc) return;
     var e = entryFor(loc.session, exId);
     if(!e) return;
     e.note = note;
+    if(!isWarmEntry(e)){
+      var exNote = getExercise(e.exerciseId);
+      if(exNote) exNote.note = note;
+      sharedEntries(e.exerciseId, e).forEach(function(o){ o.note = note; });
+    }
     save();
   }
   function setHowTo(exId, text){
@@ -1546,9 +1642,10 @@
   }
   function startGuided(sessionId, runStartedAt){
     var loc = findSession(sessionId);
-    if(!loc || loc.session.entries.length===0) return;
+    if(!loc) return;
+    if(activeEntries(loc.session).length===0){ showToast("Aucun exercice actif dans cette séance", true); return; }
     // Remise à zéro automatique des séries affichées (l'historique, lui, est conservé).
-    loc.session.entries.forEach(function(e){ e.sets = []; });
+    activeEntries(loc.session).forEach(function(e){ e.sets = []; });
     seedGuidedDrafts(loc.session);
     save();
     clearInterval(guidedTimer); guidedTimer = null;
@@ -1710,6 +1807,110 @@
     return (t.restAfter!==undefined && t.restAfter!==null) ? t.restAfter : restBetweenSeconds(t);
   }
   function setProp(o, prop, value){ if(value===undefined) delete o[prop]; else o[prop] = value; }
+  // ── Étape 1 de l'édition en séance : ±15 s sur le repos en cours + fiche « Ajuster » de l'exercice ──
+  function guidedRestAdjust(deltaSec){
+    if(!ui.guided || ui.guided.phase!=="rest") return;
+    ui.guided.restEndsAt = Math.max(Date.now(), ui.guided.restEndsAt + deltaSec*1000);   // ce repos seulement
+    tickGuidedRest();
+  }
+  // Exercice concerné par la fiche : en série → l'exercice en cours ; en repos entre séries → le même ;
+  // en repos entre exercices → celui qui vient de finir (son repos « avant l'exercice suivant » court), ou le suivant au choix.
+  function adjustEntries(session){
+    var cur = session.entries[ui.guided.entryIndex] || null;
+    var owner = ui.guided.restOwnerId ? entryFor(session, ui.guided.restOwnerId) : null;
+    var between = ui.guided.phase==="rest" && ui.guided.restKind==="exercise";
+    return {cur:cur, owner:owner, between:between && !!owner};
+  }
+  function adjustSubject(session){
+    var a = adjustEntries(session), key = ui.guided.adjustKey, picked = key ? entryFor(session, key) : null;
+    if(picked) return picked;
+    return a.between ? a.owner : a.cur;
+  }
+  function adjustMinSets(session, e){
+    var done = (e.sets||[]).length, cur = session.entries[ui.guided.entryIndex];
+    var inProgress = (e===cur) && !(ui.guided.phase==="rest" && ui.guided.restKind==="exercise");
+    return Math.max(1, inProgress ? done+1 : done);     // la série en cours / à venir doit rester possible
+  }
+  // Vrai si le réglage modifié est celui qui gouverne le repos actuellement affiché.
+  function governsCurrentRest(e, prop){
+    if(ui.guided.phase!=="rest" || e.id!==ui.guided.restOwnerId) return false;
+    if(ui.guided.restKind==="sets") return prop==="rest";
+    var t = e.target || {};
+    return prop === ((t.restAfter!==undefined && t.restAfter!==null) ? "restAfter" : "rest");
+  }
+  var ADJ_DEFAULT = {sets:1, reps:8, weight:0, rest:90, seconds:30, duration:5, speed:5};
+  function guidedAdjustProp(prop, delta){
+    var session = guidedSource();
+    if(!session) return;
+    var e = adjustSubject(session);
+    if(!e) return;
+    var t = e.target || {}, cur;
+    if(prop==="restAfter") cur = restAfterSeconds(t);
+    else if(prop==="rest") cur = restBetweenSeconds(t);
+    else cur = (t[prop]!==undefined && t[prop]!==null) ? t[prop] : ADJ_DEFAULT[prop];
+    var min = (prop==="sets") ? adjustMinSets(session, e) : (prop==="reps" ? 1 : 0);
+    var v = Math.max(min, Math.round((cur + delta)*100)/100);
+    if(v===cur) return;
+    var rDelta = v - cur;
+    var gov = governsCurrentRest(e, prop);
+    setTarget(ui.guided.sessionId, e.id, prop, v, !!ui.guided.adjustLocal);
+    if(gov) ui.guided.restEndsAt = Math.max(Date.now(), ui.guided.restEndsAt + rDelta*1000);   // le repos affiché suit
+    // Exercice en cours : la valeur proposée au prochain « Valider » suit la nouvelle charge / les nouvelles répétitions.
+    if((prop==="weight" || prop==="reps") && e===session.entries[ui.guided.entryIndex] && !isWarmEntry(e)){
+      var d = draftFor(e.exerciseId); d[prop] = v;
+      render();
+    }
+  }
+  function adjustFmt(v){ return (Math.round(v*10)/10).toString().replace(".", ","); }
+  function adjustOverlayHTML(session){
+    var e = adjustSubject(session);
+    if(!e) return "";
+    var ex = getExercise(e.exerciseId); if(!ex) return "";
+    var a = adjustEntries(session), t = e.target || {}, warm = isWarmEntry(e), cardio = isCardio(ex), mode = entryMode(e);
+    function row(label, val, prop, step){
+      return '<div class="adj-row"><span class="adj-label">'+label+'</span><span class="adj-ctl">'+
+        '<button data-action="adjust" data-prop="'+prop+'" data-delta="'+(-step)+'" aria-label="Diminuer : '+esc(label)+'">−</button>'+
+        '<span class="adj-val">'+val+'</span>'+
+        '<button data-action="adjust" data-prop="'+prop+'" data-delta="'+step+'" aria-label="Augmenter : '+esc(label)+'">+</button></span></div>';
+    }
+    var h = '<div class="howto-overlay" data-action="closeadjust"><div class="howto-modal adj-modal" data-action="noop">';
+    h += '<div class="howto-modal-title">Ajuster · '+esc(ex.name)+dupTag(session, e)+'</div>';
+    if(a.between && a.cur && a.cur!==a.owner){
+      var nx = getExercise(a.cur.exerciseId);
+      h += '<div class="adj-tabs"><button class="'+(e===a.owner?'on':'')+'" data-action="adjustsubject" data-id="'+a.owner.id+'">Exercice terminé</button>'+
+        '<button class="'+(e===a.cur?'on':'')+'" data-action="adjustsubject" data-id="'+a.cur.id+'">Suivant : '+esc(nx?nx.name:'')+'</button></div>';
+    }
+    h += row('Séries', (t.sets!==undefined?t.sets:ADJ_DEFAULT.sets), 'sets', 1);
+    if(cardio){
+      h += row('Durée (min)', adjustFmt(t.duration!==undefined?t.duration:ADJ_DEFAULT.duration), 'duration', 1);
+      h += row('Vitesse (km/h)', adjustFmt(t.speed!==undefined?t.speed:ADJ_DEFAULT.speed), 'speed', 0.5);
+    } else if(mode==="timed"){
+      h += row('Durée (s)', (t.seconds!==undefined?t.seconds:ADJ_DEFAULT.seconds), 'seconds', 5);
+    } else if(mode!=="done"){
+      h += row('Répétitions', (t.reps!==undefined?t.reps:ADJ_DEFAULT.reps), 'reps', 1);
+      if(mode==="load") h += row(isBodyweight(ex) ? 'Lest (kg)' : 'Charge (kg)', adjustFmt(t.weight!==undefined?t.weight:ADJ_DEFAULT.weight), 'weight', 2.5);
+    }
+    h += row('Repos entre les séries (s)', restBetweenSeconds(t), 'rest', 15);
+    var unset = (t.restAfter===undefined || t.restAfter===null);
+    h += row('Repos avant l’exercice suivant (s)', restAfterSeconds(t), 'restAfter', 15);
+    if(!unset) h += '<button class="adj-link" data-action="adjustreset">Revenir à « comme entre les séries »</button>';
+    if(!warm){
+      var others = sharedEntries(e.exerciseId, e).length;
+      if(others>0){
+        h += '<label class="adj-switch"><input type="checkbox" data-role="adjustshare"'+(ui.guided.adjustLocal?'':' checked')+'> Appliquer aussi aux autres séances ('+others+')</label>';
+      }
+      h += '<div class="adj-label" style="margin-top:12px;">Note</div>'+
+        '<textarea class="note-area adj-note" rows="3" placeholder="Note sur '+esc(ex.name)+'…" data-role="note" data-session="'+session.id+'" data-ex="'+(e.id||e.exerciseId)+'">'+esc(e.note||"")+'</textarea>';
+    }
+    var canDisable = (e.sets||[]).length===0 && !(a.between && e===a.owner);
+    if(canDisable) h += '<button class="howto-btn" style="width:100%;margin-top:12px;" data-action="adjustdisable">⏸ Désactiver cet exercice (le garder en mémoire)</button>';
+    var vIdx = session.entries.indexOf(e);
+    var canDefer = !warm && (e.sets||[]).length===0 && !(a.between && e===a.owner) && vIdx>=0 && vIdx<session.entries.length-1;
+    if(canDefer) h += '<button class="howto-btn" style="width:100%;margin-top:12px;" data-action="adjustdefer">⏭ Reporter à la fin (pour aujourd’hui seulement)</button>';
+    h += '<button class="cta-btn" style="margin-top:14px;" data-action="closeadjust">Fermer</button>';
+    h += '</div></div>';
+    return h;
+  }
   function guidedGoRest(restSec){
     clearInterval(setStopwatchTimer); setStopwatchTimer = null;
     if(!(restSec>0)){                 // repos à 0 : on enchaîne directement
@@ -1778,6 +1979,8 @@
       ui.guided.setNumber++;
       restSec = restBetweenSeconds(target);
     }
+    ui.guided.restOwnerId = entry.id;
+    ui.guided.restKind = isLastSetOfExercise ? "exercise" : "sets";
     ui.guided.restFromWarm = isWarmEntry(entry);   // l'écran de repos garde la couleur de l'exercice qui vient de finir
     guidedGoRest(restSec);
   }
@@ -1903,6 +2106,7 @@
     idx = mvE ? arr.indexOf(mvE) : -1;
     if(idx<0) return;
     var newIdx = idx + dir;
+    while(newIdx>=0 && newIdx<arr.length && !isActiveEntry(arr[newIdx])) newIdx += dir;
     if(newIdx<0 || newIdx>=arr.length) return;
     if(isWarmEntry(arr[idx]) !== isWarmEntry(arr[newIdx])) return;   // le bloc d'échauffement reste en tête
     var tmp = arr[idx]; arr[idx] = arr[newIdx]; arr[newIdx] = tmp;
@@ -2008,6 +2212,7 @@
         (prevIsWarm ? '' : '<button data-action="moveex" data-session="'+session.id+'" data-ex="'+ek+'" data-dir="-1">↑ Monter</button>')+
         '<button data-action="moveex" data-session="'+session.id+'" data-ex="'+ek+'" data-dir="1">↓ Descendre</button>'+
         '<button data-action="togglewarm" data-session="'+session.id+'" data-ex="'+ek+'">🔥 Passer en échauffement</button>'+
+        '<button data-action="disableex" data-session="'+session.id+'" data-ex="'+ek+'">⏸ Désactiver (garder en mémoire)</button>'+
         '<button data-action="'+linkAction+'" data-session="'+session.id+'" data-ex="'+ek+'">'+linkLabel+'</button>'+
         '<button data-action="editexfromseance" data-ex="'+exId+'">'+ICON.edit+' Modifier l’exercice</button>'+
         '<button class="danger" data-action="removeex" data-session="'+session.id+'" data-ex="'+ek+'">'+ICON.trash+' Retirer de la séance</button>'+
@@ -2207,7 +2412,7 @@
     DAYS.forEach(function(d){
       var day = getDay(d.id);
       var exCount=0, setCount=0;
-      day.sessions.forEach(function(s){ exCount += s.entries.length; s.entries.forEach(function(e){ setCount += e.sets.length; }); });
+      day.sessions.forEach(function(s){ var actE = activeEntries(s); exCount += actE.length; actE.forEach(function(e){ setCount += e.sets.length; }); });
       var sc = day.sessions.length;
       var meta = sc===0 ? "Aucune séance" : sc+" séance"+(sc>1?"s":"")+" · "+exCount+" exercice"+(exCount>1?"s":"")+" · "+setCount+" série"+(setCount>1?"s":"");
       html += '<div class="session-row-card" data-action="openday" data-id="'+d.id+'">'+
@@ -2234,11 +2439,11 @@
       html += '<div class="empty">Aucune séance ce jour pour l’instant.</div>';
     } else {
       day.sessions.forEach(function(s){
-        var nWarm = warmCount(s), nStd = s.entries.length - nWarm, setCount = 0;
-        s.entries.forEach(function(e){ if(!isWarmEntry(e)) setCount += e.sets.length; });
+        var actS = activeEntries(s), nWarm = activeWarmCount(s), nStd = actS.length - nWarm, nOff = s.entries.length - actS.length, setCount = 0;
+        actS.forEach(function(e){ if(!isWarmEntry(e)) setCount += e.sets.length; });
         html += '<div class="session-row-card" data-action="opensession" data-id="'+s.id+'">'+
           '<div><div class="srDate">'+esc(s.name||"Séance sans nom")+'</div>'+
-          '<div class="srMeta">'+nStd+' exercice'+(nStd>1?'s':'')+' · '+setCount+' série'+(setCount>1?'s':'')+(nWarm ? ' · 🔥 échauffement ('+nWarm+')' : '')+'</div></div>'+
+          '<div class="srMeta">'+nStd+' exercice'+(nStd>1?'s':'')+' · '+setCount+' série'+(setCount>1?'s':'')+(nWarm ? ' · 🔥 échauffement ('+nWarm+')' : '')+(nOff ? ' · ⏸ '+nOff+' désactivé'+(nOff>1?'s':'') : '')+'</div></div>'+
           '<span class="srArrow">›</span></div>';
       });
     }
@@ -2252,28 +2457,67 @@
     if(ui.linkFrom && ui.linkFrom.session===session.id){
       html += '<div class="link-hint">Ouvre le menu ⋮ de l’exercice à lier, puis « Lier en superset » — <a data-action="cancellink">annuler</a></div>';
     }
-    var nWarm = warmCount(session);
+    var warmList = session.entries.filter(function(e){ return isWarmEntry(e) && isActiveEntry(e); });
+    var stdList = session.entries.filter(function(e){ return !isWarmEntry(e) && isActiveEntry(e); });
+    var offList = session.entries.filter(function(e){ return !isActiveEntry(e); });
+    var nWarm = warmList.length;
     if(session.entries.length===0){
       html += '<div class="empty">Aucun exercice pour l’instant.<br>Ajoute un exercice depuis l’onglet Exercices.</div>';
+    } else if(warmList.length+stdList.length===0){
+      html += '<div class="empty">Tous les exercices de cette séance sont désactivés.<br>Réactive-en un ci-dessous pour pouvoir la lancer.</div>';
     } else {
       html += '<button class="guided-start-btn" data-action="startguided" data-session="'+session.id+'" data-day="'+day.id+'">▶ Lancer la séance</button>';
     }
+    var addWarmBtn = '<button class="warm-add-btn" data-action="addwarm" data-session="'+session.id+'">🔥 Ajouter un échauffement</button>';
+    var warmOpen = !!(ui.warmOpen && ui.warmOpen[session.id]);
     if(nWarm>0){
-      html += '<div class="warm-section-title">🔥 Échauffement</div>';
-      session.entries.slice(0, nWarm).forEach(function(e){ html += renderExerciseCard(session, e.id); });
+      // Panneau déroulant (fermé par défaut) : on arrive directement sur les exercices du jour.
+      var nWarmSets = sessionTotalSets(session, true);
+      html += '<button class="warm-acc'+(warmOpen?' open':'')+'" data-action="togglewarmacc" data-session="'+session.id+'" aria-expanded="'+(warmOpen?'true':'false')+'">'+
+        '<span class="warm-acc-title">🔥 Échauffement</span>'+
+        '<span class="warm-acc-sum">'+nWarm+' exercice'+(nWarm>1?'s':'')+' · '+nWarmSets+' série'+(nWarmSets>1?'s':'')+'</span>'+
+        '<span class="chevron" aria-hidden="true">'+ICON.chevron+'</span></button>';
+      if(warmOpen){
+        html += '<div class="warm-acc-body">';
+        warmList.forEach(function(e){ html += renderExerciseCard(session, e.id); });
+        html += addWarmBtn+'</div>';
+        if(stdList.length>0) html += '<div class="warm-section-title std">Séance</div>';
+      }
+    } else {
+      html += addWarmBtn;
     }
-    html += '<button class="warm-add-btn" data-action="addwarm" data-session="'+session.id+'">🔥 Ajouter un échauffement</button>';
-    if(nWarm>0 && session.entries.length>nWarm) html += '<div class="warm-section-title std">Séance</div>';
-    session.entries.slice(nWarm).forEach(function(e){ html += renderExerciseCard(session, e.id); });
+    stdList.forEach(function(e){ html += renderExerciseCard(session, e.id); });
     html += '<button class="cta-btn" data-action="goto-exercices">+ Ajouter un exercice</button>';
+    if(offList.length>0){
+      // Exercices désactivés : gardés en mémoire (place, notes, réglages), hors de la séance tant qu'on ne les réactive pas.
+      var disOpen = !!(ui.disOpen && ui.disOpen[session.id]);
+      html += '<button class="dis-acc'+(disOpen?' open':'')+'" data-action="toggledisacc" data-session="'+session.id+'" aria-expanded="'+(disOpen?'true':'false')+'">'+
+        '<span class="dis-acc-title">⏸ Exercices désactivés</span><span class="warm-acc-sum">'+offList.length+'</span>'+
+        '<span class="chevron" aria-hidden="true">'+ICON.chevron+'</span></button>';
+      if(disOpen){
+        html += '<div class="dis-acc-body">';
+        offList.forEach(function(e){ html += renderDisabledCard(session, e); });
+        html += '</div>';
+      }
+    }
     var anySets = session.entries.some(function(e){ return e.sets.length>0; });
     if(anySets) html += '<button class="reset-btn" data-action="resetsession" data-session="'+session.id+'">Réinitialiser les séries de cette séance</button>';
     html += '<a class="danger-link" data-action="deletesession" data-session="'+session.id+'">Supprimer cette séance</a>';
     return html;
   }
-
-  // Carte d'un exercice d'ÉCHAUFFEMENT dans la séance (verte) : réglages du bloc, bouton bascule dans le menu ⋮.
-  // Résumé court d'un échauffement : « 2 × 15 reps · repos 30 s ».
+  // Carte d'un exercice désactivé : grisée, avec « Réactiver » ; le menu ⋮ permet de le retirer pour de bon.
+  function renderDisabledCard(session, e){
+    var ex = getExercise(e.exerciseId); if(!ex) return "";
+    var ek = e.id || e.exerciseId, base = ' data-session="'+session.id+'" data-ex="'+ek+'"';
+    var sum = isWarmEntry(e) ? warmSummary(e, ex) : stdSummary(e, ex);
+    var menuOpen = ui.openMenu === ek;
+    var h = '<div class="card exercise-card disabled"><div class="ex-head" style="cursor:default;"><span class="ex-title">'+(isWarmEntry(e)?'<span class="warm-tag" aria-hidden="true">🔥</span>':'')+esc(ex.name)+
+      '<span class="warm-sum">'+esc(sum)+'</span></span><span class="ex-head-right">'+
+      '<button class="dis-btn" data-action="enableex"'+base+'>▶ Réactiver</button>'+
+      '<button class="menu-btn'+(menuOpen?' active':'')+'" data-action="togglemenu" data-ex="'+ek+'" aria-label="Options de l’exercice">⋮</button></span></div>';
+    if(menuOpen) h += '<div class="card-menu"><button class="danger" data-action="removeex"'+base+'>'+ICON.trash+' Retirer définitivement de la séance</button></div>';
+    return h + '</div>';
+  }
   function warmSummary(e, ex){
     var t = e.target || {}, mode = entryMode(e), rest = (t.rest!==undefined ? t.rest : 30), s;
     if(isCardio(ex)){
@@ -2303,6 +2547,7 @@
         (idx>0 ? '<button data-action="moveex"'+base+' data-dir="-1">↑ Monter</button>' : '')+
         (idx<nW-1 ? '<button data-action="moveex"'+base+' data-dir="1">↓ Descendre</button>' : '')+
         '<button data-action="togglewarm"'+base+'>↩ Repasser en exercice standard</button>'+
+        '<button data-action="disableex"'+base+'>⏸ Désactiver (garder en mémoire)</button>'+
         '<button data-action="editexfromseance" data-ex="'+exId+'">'+ICON.edit+' Modifier l’exercice</button>'+
         '<button class="danger" data-action="removeex"'+base+'>'+ICON.trash+' Retirer de la séance</button>'+
         '</div>';
@@ -2337,6 +2582,7 @@
   function sessionTotalSets(session, warm){
     var total = 0;
     session.entries.forEach(function(e){
+      if(!isActiveEntry(e)) return;
       if(warm!==undefined && isWarmEntry(e)!==!!warm) return;
       var ex = getExercise(e.exerciseId);
       if(!ex) return;
@@ -2356,6 +2602,23 @@
       '<div class="guided-progress-bar"><div class="guided-progress-fill" style="width:'+pct+'%"></div></div>'+
       '<div class="guided-progress-label">'+logged+'/'+totalPlanned+(warm ? ' séries d\'échauffement' : ' séries de la séance')+(skipped>0 ? ' · '+skipped+' passée'+(skipped>1?'s':'') : '')+'</div>'+
       '</div>';
+  }
+  // « Dernière fois » : séries de la séance précédente (jour d'aujourd'hui exclu), calculées depuis history.
+  function lastTimeText(exId){
+    var ex = getExercise(exId); if(!ex) return "";
+    var today = new Date().toDateString(), byDay = {}, lastTs = 0;
+    state.history.forEach(function(h){
+      if(h.exerciseId!==exId || typeof h.ts!=="number") return;
+      var k = new Date(h.ts).toDateString(); if(k===today) return;
+      (byDay[k] = byDay[k] || {ts:0, rows:[]}); byDay[k].rows.push(h); byDay[k].ts = Math.max(byDay[k].ts, h.ts);
+    });
+    var best = null; Object.keys(byDay).forEach(function(k){ if(byDay[k].ts>lastTs){ lastTs = byDay[k].ts; best = byDay[k]; } });
+    if(!best) return "";
+    var rows = best.rows.slice().sort(function(a,b){ return a.ts-b.ts; });
+    if(isCardio(ex)){ var r0 = rows[0]; return (r0.duration!==undefined ? r0.duration+" min" : "")+(r0.speed!==undefined ? " · "+r0.speed+" km/h" : ""); }
+    var bw = isBodyweight(ex), lab = function(h){ return (bw && !(h.weight>0)) ? "× "+h.reps : fmtNum(h.weight)+" kg × "+h.reps; };
+    if(rows.length>4){ var top = rows.reduce(function(m,h){ return (h.weight>m.weight || (h.weight===m.weight && h.reps>m.reps)) ? h : m; }, rows[0]); return rows.length+" séries · "+lab(top); }
+    return rows.map(lab).join(" · ");
   }
   function targetSummary(ex, target){
     if(isCardio(ex)) return target.duration+'min × '+target.speed+'km/h × '+target.distance+'km';
@@ -2394,7 +2657,8 @@
       '<div class="g-toprow"><span class="g-live"><i></i>'+(warmTop ? '🔥 Échauffement' : 'Séance en cours')+'</span>'+
       '<span class="g-clock" aria-label="Temps total de la séance">Total <b id="runClock">'+formatClock(runElapsed())+'</b></span></div>'+
       guidedProgressBarHTML(session)+
-      '<button class="howto-btn" data-action="togglehowto">📋 Guide technique</button>'+
+      '<div class="g-btnrow"><button class="howto-btn" data-action="togglehowto">📋 Guide technique</button>'+
+      '<button class="howto-btn" data-action="togglerules">📈 Règles de progression</button></div>'+
       '</div>';
   }
   function renderGuided(){
@@ -2440,6 +2704,19 @@
         '</div></div>';
     }
 
+    var adjustBtn = '<button class="g-adjust" data-action="guidedadjust">⚙️ Ajuster</button>';
+    var adjustOverlay = ui.guided.showAdjust ? adjustOverlayHTML(session) : "";
+    var rulesOverlay = "";
+    if(ui.guided.showRules){
+      var rulesText = (typeof state.settings.progressionRules==="string") ? state.settings.progressionRules : DEFAULT_PROGRESSION_RULES;
+      rulesOverlay = '<div class="howto-overlay" data-action="closerules"><div class="howto-modal" data-action="noop">'+
+        '<div class="howto-modal-title">Règles de progression</div>'+
+        '<textarea class="howto-edit-area rules-edit" placeholder="Tes règles de progression… (modifiable)" data-role="progrules">'+esc(rulesText)+'</textarea>'+
+        '<button class="cta-btn" data-action="closerules">Fermer</button>'+
+        '<button class="howto-btn" style="width:100%;margin-top:10px;" data-action="resetrules">Rétablir le texte d’origine</button>'+
+        '</div></div>';
+    }
+
     var quitChoiceOverlay = "";
     if(ui.guided.showQuitChoice){
       quitChoiceOverlay = '<div class="howto-overlay" data-action="noop"><div class="howto-modal" data-action="noop">'+
@@ -2457,33 +2734,37 @@
 
     if(ui.guided.phase==="rest"){
       var remaining = (ui.guided.restEndsAt - Date.now())/1000;
-      var nextTitle, nextSub;
+      var nextTitle, nextSub, nextLast = "";
       if(ui.guided.setNumber<=totalSets){
         nextTitle = esc(ex.name)+dupTag(session, entry);
         nextSub = (totalSets>1 ? 'Série '+ui.guided.setNumber+'/'+totalSets+' · ' : '')+targetSummary(ex, target);
+        nextLast = warm ? "" : lastTimeText(entry.exerciseId);
       } else {
         var nextEntry = entries[ui.guided.entryIndex+1];
         var nextEx = nextEntry ? getExercise(nextEntry.exerciseId) : null;
         nextTitle = nextEx ? esc(nextEx.name)+dupTag(session, nextEntry) : 'Fin de séance';
         nextSub = (nextEx && nextEntry) ? targetSummary(nextEx, nextEntry.target||{}) : '';
+        nextLast = (nextEx && nextEntry && !isWarmEntry(nextEntry)) ? lastTimeText(nextEntry.exerciseId) : "";
       }
       return '<div class="guided-screen'+(ui.guided.restFromWarm?' warm':'')+'">'+
         guidedTopHTML(session)+
         '<div class="g-mid rest">'+
           '<div class="rest-label">'+(ui.guided.setNumber===1 ? 'Repos avant l’exercice suivant' : 'Repos')+'</div>'+
+          '<button class="rest-adj rest-adj-l" data-action="restminus" aria-label="Raccourcir le repos de 15 secondes">−15</button>'+
           '<div class="rest-countdown" id="restCountdown">'+formatTime(remaining)+'</div>'+
+          '<button class="rest-adj rest-adj-r" data-action="restplus" aria-label="Allonger le repos de 15 secondes">+15</button>'+
           '<div class="g-after">'+
-            '<div class="g-next"><span class="n1">Ensuite</span><span class="n2">'+nextTitle+'</span>'+(nextSub?'<span class="n3">'+nextSub+'</span>':'')+'</div>'+
-            undoBtn+
+            '<div class="g-next"><span class="n1">Ensuite</span><span class="n2">'+nextTitle+'</span>'+(nextSub?'<span class="n3">'+nextSub+'</span>':'')+(nextLast?'<span class="n4">Dernière fois : '+esc(nextLast)+'</span>':'')+'</div>'+
           '</div>'+
         '</div>'+
         '<div class="g-bottom">'+noteHTML+
+          '<div class="g-sec-row">'+undoBtn+adjustBtn+'</div>'+
           '<div class="guided-btn-row">'+
           '<button class="guided-btn guided-btn-quit" data-action="guidedquitrequest">Quitter</button>'+
           '<button class="guided-btn guided-btn-skip" data-action="guidedskiprest">Passer le repos</button>'+
           '</div>'+
         '</div>'+
-        '</div>'+howToOverlay+quitChoiceOverlay;
+        '</div>'+howToOverlay+rulesOverlay+adjustOverlay+quitChoiceOverlay;
     }
 
     // Pré-remplissage : échauffement → valeurs de l'objectif ; exercice jamais fait → objectif.
@@ -2511,8 +2792,16 @@
 
     var html = '<div class="guided-screen'+(warm?' warm':'')+'">'+guidedTopHTML(session)+'<div class="g-mid'+(flash?' rest-flash':'')+'">';
     html += '<div class="guided-ex-name">'+esc(ex.name)+dupTag(session, entry)+'</div>';
-    if(!warm || totalSets>1) html += '<div class="g-set">Série '+ui.guided.setNumber+' / '+totalSets+'</div>';
-    html += '<div class="g-hint">'+hint+'</div>';
+    var sameKind = entries.filter(function(en){ return !!isWarmEntry(en)===warm; });
+    var posIn = sameKind.indexOf(entry)+1;
+    if(!warm || totalSets>1) html += '<div class="g-set">'+(warm?'Échauffement':'Exercice')+' '+posIn+'/'+sameKind.length+' · Série '+ui.guided.setNumber+'/'+totalSets+'</div>';
+    var lastTxt = warm ? "" : lastTimeText(entry.exerciseId);
+    if(lastTxt) html += '<div class="g-last">Dernière fois : '+esc(lastTxt)+'</div>';
+    if(!warm && !cardio && mode==="load"){
+      var bwE = isBodyweight(ex);
+      html += '<div class="g-big">'+((bwE && !(target.weight>0)) ? '× '+target.reps : fmtNum(target.weight||0)+' <small>kg</small> × '+(target.reps||0))+'</div>';
+      html += '<div class="g-hint">objectif : '+totalSets+' série'+(totalSets>1?'s':'')+'</div>';
+    } else html += '<div class="g-hint">'+hint+'</div>';
     if(mode==="timed"){
       html += '<div class="set-stopwatch-big timed'+(timedRunning?' running':'')+'" id="setStopwatch">'+formatTime(timedRunning ? Math.ceil(Math.max(0,(ui.guided.timedEndsAt-Date.now())/1000)) : seconds)+'</div>';
     } else if(mode!=="done"){
@@ -2560,13 +2849,15 @@
     }
     // Zone principale (Valider) nettement séparée du groupe « Annuler / Quitter / Passer » : pas de faux appuis.
     html += '<div class="g-act">'+noteHTML+mainBtn+'</div>';
-    html += '<div class="g-bottom g-secondary">'+undoBtn+
+    html += '<div class="g-bottom g-secondary">'+'<div class="g-sec-row">'+undoBtn+adjustBtn+'</div>'+
       '<div class="guided-btn-row">'+
       '<button class="guided-btn guided-btn-quit" data-action="guidedquitrequest">Quitter</button>'+
       '<button class="guided-btn guided-btn-skip" data-action="guidedskipexercise">Passer cet exercice</button>'+
       '</div></div>';
     html += '</div>';
     html += howToOverlay;
+    html += rulesOverlay;
+    html += adjustOverlay;
     html += quitChoiceOverlay;
     return html;
   }
@@ -3090,7 +3381,6 @@
     var standalone = window.navigator.standalone===true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     var portrait = window.innerHeight >= window.innerWidth;
     document.documentElement.style.setProperty("--sh", (standalone && portrait) ? Math.round(screen.height)+"px" : "100%");
-    if(ui.guided && state.settings.devMode){ setTimeout(updateGuidedDev, 80); setTimeout(function(){ updateGuidedDev(true); }, 1500); }
     var main = document.querySelector("main");
     var scrollPos = main ? main.scrollTop : 0;
     var view = document.getElementById("view");
@@ -3228,6 +3518,7 @@
       ui.warmupPicker = null;
       if(picker && t.dataset.warmup){
         var rr = insertWarmupModel(picker.sessionId, t.dataset.warmup);
+        ui.warmOpen = ui.warmOpen || {}; ui.warmOpen[picker.sessionId] = true;
         save(); render();
         if(rr.added || rr.skipped){
           showToast(rr.added+" exercice"+(rr.added>1?"s":"")+" d’échauffement ajouté"+(rr.added>1?"s":"")+(rr.skipped ? " · "+rr.skipped+" déjà dans la séance" : ""), false, rr.skipped ? 3500 : 1800);
@@ -3237,6 +3528,47 @@
       ui.warmupPicker = null; render();
     } else if(action==="addwarm"){
       ui.warmupPicker = {sessionId:t.dataset.session}; render();
+    } else if(action==="disableex"){
+      var locDs = findSession(t.dataset.session), eDs = locDs && entryFor(locDs.session, t.dataset.ex);
+      if(eDs){
+        eDs.disabled = true; ui.openMenu = null; if(ui.openExercise===eDs.id) ui.openExercise = null;
+        save(); render();
+        showUndoToast("Exercice désactivé · gardé en mémoire en bas de la séance", function(){ delete eDs.disabled; save(); render(); });
+      }
+    } else if(action==="enableex"){
+      var locEn = findSession(t.dataset.session), eEn = locEn && entryFor(locEn.session, t.dataset.ex);
+      if(eEn){ delete eEn.disabled; ui.openMenu = null; save(); render(); showToast("Exercice réactivé"); }
+    } else if(action==="toggledisacc"){
+      ui.disOpen = ui.disOpen || {};
+      ui.disOpen[t.dataset.session] = !ui.disOpen[t.dataset.session];
+      render();
+    } else if(action==="adjustdisable"){
+      var sDis = guidedSource(), eDis = sDis && adjustSubject(sDis);
+      if(eDis && (eDis.sets||[]).length===0){
+        eDis.disabled = true; ui.guided.showAdjust = false; ui.guided.adjustKey = null; ui.guided.timedEndsAt = null;
+        save();
+        var s2Dis = guidedSource();
+        if(!s2Dis || ui.guided.entryIndex >= s2Dis.entries.length){ finishGuidedRun(); }
+        else {
+          if(isWarmEntry(eDis) && !isWarmEntry(s2Dis.entries[ui.guided.entryIndex])) leaveWarmBlock(s2Dis);
+          if(ui.guided.phase==="log"){ ui.guided.setNumber = 1; ui.guided.setStartedAt = Date.now(); render(); startSetStopwatch(); }
+          else render();
+        }
+        showToast("Exercice désactivé (gardé en mémoire dans la séance)");
+      }
+    } else if(action==="adjustdefer"){
+      var sDef = guidedSource(), eDef = sDef && adjustSubject(sDef);
+      if(eDef && !isWarmEntry(eDef) && (eDef.sets||[]).length===0 && sDef.entries.indexOf(eDef)<sDef.entries.length-1){
+        ui.guided.deferred = (ui.guided.deferred||[]).filter(function(id){ return id!==eDef.id; }).concat([eDef.id]);
+        ui.guided.showAdjust = false; ui.guided.adjustKey = null; ui.guided.timedEndsAt = null;
+        if(ui.guided.phase==="log"){ ui.guided.setNumber = 1; ui.guided.setStartedAt = Date.now(); render(); startSetStopwatch(); }
+        else render();
+        showToast("Exercice reporté à la fin (aujourd’hui seulement)");
+      }
+    } else if(action==="togglewarmacc"){
+      ui.warmOpen = ui.warmOpen || {};
+      ui.warmOpen[t.dataset.session] = !ui.warmOpen[t.dataset.session];
+      render();
     } else if(action==="togglewarm"){
       ui.openMenu = null;
       toggleWarmup(t.dataset.session, t.dataset.ex);
@@ -3301,6 +3633,32 @@
     } else if(action==="closehowto"){
       ui.guided.showHowTo = false;
       render();
+    } else if(action==="restminus"){
+      guidedRestAdjust(-15);
+    } else if(action==="restplus"){
+      guidedRestAdjust(15);
+    } else if(action==="guidedadjust"){
+      ui.guided.showAdjust = true; ui.guided.adjustKey = null; render();
+    } else if(action==="closeadjust"){
+      ui.guided.showAdjust = false; ui.guided.adjustKey = null; render();
+    } else if(action==="adjustsubject"){
+      ui.guided.adjustKey = t.dataset.id; render();
+    } else if(action==="adjust"){
+      guidedAdjustProp(t.dataset.prop, parseFloat(t.dataset.delta));
+    } else if(action==="adjustreset"){
+      var sAdj = guidedSource(), eAdj = sAdj && adjustSubject(sAdj);
+      if(eAdj) setTarget(ui.guided.sessionId, eAdj.id, "restAfter", undefined, !!ui.guided.adjustLocal);
+    } else if(action==="togglerules"){
+      ui.guided.showRules = !ui.guided.showRules;
+      render();
+    } else if(action==="closerules"){
+      ui.guided.showRules = false;
+      render();
+    } else if(action==="resetrules"){
+      if(window.confirm("Rétablir le texte d’origine des règles de progression ? Tes modifications seront perdues.")){
+        delete state.settings.progressionRules;
+        save(); render();
+      }
     } else if(action==="noop"){
       // absorb clicks inside the how-to modal so they don't bubble to the closing overlay
     } else if(action==="editexfromseance"){
@@ -3403,6 +3761,7 @@
           if(!window.confirm("Restaurer cette sauvegarde ? Les données actuelles seront remplacées.")) return;
           state = repairState(data);
           state.settings.warmupIntegrated = true;
+          migrateLinkedNotes(); state.settings.exerciseNotesLinked = true;
           save();
           ui.activeDay = null; ui.activeSession = null; ui.historyDetail = null;
           render();
@@ -3450,6 +3809,12 @@
       setNote(t.dataset.session, t.dataset.ex, t.value);
     } else if(t.dataset.role==="howto"){
       setHowTo(t.dataset.ex, t.value);
+    } else if(t.dataset.role==="progrules"){
+      state.settings.progressionRules = t.value;
+      save();
+    } else if(t.dataset.role==="adjustshare"){
+      ui.guided.adjustLocal = !t.checked;
+      render();
     } else if(t.dataset.role && t.dataset.role.indexOf("target-")===0){
       var prop = t.dataset.role.replace("target-","");
       var v2 = parseFloat(t.value);
