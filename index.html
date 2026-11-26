@@ -634,6 +634,20 @@
   .backup-banner .bb-actions{ display:flex; flex-direction:column; gap:6px; flex:none; }
   .backup-banner button{ min-height:38px; border:none; border-radius:10px; padding:0 14px; background:var(--accent); color:#fff; font-weight:800; font-size:13px; }
   .backup-banner button.ghost{ background:transparent; color:var(--dim); font-weight:700; }
+
+  /* v2026-11-22.2 : correctifs de mise en page de l'écran de séance (captures iPhone du 22/11) */
+  .g-top .g-btnrow{ flex-direction:row; flex-wrap:nowrap; gap:8px; width:100%; }
+  .g-top .g-btnrow .howto-btn{ font-size:13px; padding:0 8px; white-space:nowrap; flex:1 1 0; min-width:0; }
+  .g-bottom .guided-note, .g-act .guided-note{ max-height:72px; }
+  .g-mid:not(.rest){ justify-content:flex-start; padding-top:6px; }
+  .g-mid .set-stopwatch-big:not(.timed){ font-size:46px; margin:0 0 6px; line-height:1.1; }
+  .g-mid .stepper-row{ margin-bottom:6px; }
+  .g-set{ font-size:15px; }
+  .g-last{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; margin:0 0 4px; }
+  .g-big{ font-size:28px; padding:5px 16px; margin:2px auto 6px; }
+  .g-next .n3{ font-size:18px !important; font-weight:700 !important; }
+  .g-next .n4{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .guided-screen .g-mid.rest .g-after{ transform:translateY(46px) !important; }
 </style>
 </head>
 <body>
@@ -780,7 +794,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-11-22.1";
+  var APP_VERSION = "2026-11-22.2";
   // Règles de progression : texte global, modifiable depuis l'écran de séance (settings.progressionRules).
   var DEFAULT_PROGRESSION_RULES = "La règle de progression à appliquer\nPour tes exercices avec une cible de 8 à 10 répétitions :\nSi tu fais 8 répétitions propres, garde la même charge.\nSi tu atteins 10 répétitions sur toutes les séries, avec environ 1 à 2 répétitions encore possibles, augmente légèrement la charge à la prochaine séance.\nSi tu perds trop de répétitions d'une série à l'autre, ou si la technique se dégrade, conserve la charge et ajuste le repos.\nPour la presse, avec une cible de 10 à 12 répétitions, applique la même règle sur cette plage.";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
@@ -2617,8 +2631,10 @@
     var rows = best.rows.slice().sort(function(a,b){ return a.ts-b.ts; });
     if(isCardio(ex)){ var r0 = rows[0]; return (r0.duration!==undefined ? r0.duration+" min" : "")+(r0.speed!==undefined ? " · "+r0.speed+" km/h" : ""); }
     var bw = isBodyweight(ex), lab = function(h){ return (bw && !(h.weight>0)) ? "× "+h.reps : fmtNum(h.weight)+" kg × "+h.reps; };
-    if(rows.length>4){ var top = rows.reduce(function(m,h){ return (h.weight>m.weight || (h.weight===m.weight && h.reps>m.reps)) ? h : m; }, rows[0]); return rows.length+" séries · "+lab(top); }
-    return rows.map(lab).join(" · ");
+    var groups = [];     // séries identiques regroupées : « 3 × 5 kg × 12 » (une seule ligne à l'écran)
+    rows.forEach(function(h){ var l = lab(h), g = groups[groups.length-1]; if(g && g.l===l) g.n++; else groups.push({l:l, n:1}); });
+    if(groups.length>3){ var top = rows.reduce(function(m,h){ return (h.weight>m.weight || (h.weight===m.weight && h.reps>m.reps)) ? h : m; }, rows[0]); return rows.length+" séries · "+lab(top); }
+    return groups.map(function(g){ return g.n>1 ? g.n+" × "+g.l : g.l; }).join(" · ");
   }
   function targetSummary(ex, target){
     if(isCardio(ex)) return target.duration+'min × '+target.speed+'km/h × '+target.distance+'km';
@@ -2800,7 +2816,6 @@
     if(!warm && !cardio && mode==="load"){
       var bwE = isBodyweight(ex);
       html += '<div class="g-big">'+((bwE && !(target.weight>0)) ? '× '+target.reps : fmtNum(target.weight||0)+' <small>kg</small> × '+(target.reps||0))+'</div>';
-      html += '<div class="g-hint">objectif : '+totalSets+' série'+(totalSets>1?'s':'')+'</div>';
     } else html += '<div class="g-hint">'+hint+'</div>';
     if(mode==="timed"){
       html += '<div class="set-stopwatch-big timed'+(timedRunning?' running':'')+'" id="setStopwatch">'+formatTime(timedRunning ? Math.ceil(Math.max(0,(ui.guided.timedEndsAt-Date.now())/1000)) : seconds)+'</div>';
