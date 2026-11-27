@@ -648,6 +648,35 @@
   .g-next .n3{ font-size:18px !important; font-weight:700 !important; }
   .g-next .n4{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .guided-screen .g-mid.rest .g-after{ transform:translateY(46px) !important; }
+
+  /* v2026-11-26.1 : écran de séance épuré (maquette validée) */
+  .g-top{ gap:4px; }
+  .g-toprow{ height:44px; }
+  .g-quit{ min-height:44px; padding:0; border:0; background:none; font-size:15px; font-weight:600; color:var(--dim); }
+  .g-clock{ font-size:14px; font-weight:500; }
+  .g-clock b{ font-size:15px; font-weight:600; color:var(--dim); }
+  .g-icons{ display:flex; gap:4px; }
+  .g-ic{ width:44px; height:44px; border:0; background:none; display:flex; align-items:center; justify-content:center; color:var(--dim); }
+  .g-top .guided-progress-label{ display:none; }
+  .g-top .guided-progress-bar{ height:4px; }
+  .g-mid:not(.rest){ padding-top:24px; }
+  .g-set{ font-size:14px; font-weight:600; color:var(--dim); margin:0 0 6px; }
+  .guided-ex-name{ font-size:28px; font-weight:800; margin:0 0 4px; }
+  .g-mid .set-stopwatch-big:not(.timed){ font-size:28px; font-weight:600; color:var(--dim); margin:12px 0 8px; }
+  .g-mid .stepper-row{ flex-direction:column; align-items:stretch; gap:4px; margin:0 0 16px; width:100%; }
+  .g-mid .stepper{ justify-content:space-between; width:100%; gap:0; }
+  .g-mid .stepper button{ width:56px; height:56px; border-radius:50%; background:transparent; border:1.5px solid var(--border); font-size:26px; }
+  .g-mid .stepper input{ flex:1; width:auto; min-width:0; font-size:48px; font-weight:800; }
+  .g-act .guided-note{ height:52px; min-height:52px; max-height:none; resize:none; overflow:hidden; white-space:pre; padding:14px 16px; border-radius:14px; line-height:22px; font-size:15px; box-sizing:border-box; }
+  .g-act .guided-note:focus{ height:150px; white-space:pre-wrap; overflow:auto; }
+  .g-act .validate-btn, .g-bottom .validate-btn{ min-height:60px; font-size:18px; border-radius:16px; }
+  .validate-btn.rest-skip{ background:#1a5fc4; }
+  .g-bottom.g-secondary{ gap:0; }
+  .g-sec-row{ gap:4px; }
+  .g-undo, .g-adjust, .g-link{ flex:none !important; min-height:44px; padding:0 8px !important; border:0 !important; background:none !important; font-size:15px !important; font-weight:600 !important; color:var(--dim) !important; border-radius:0 !important; }
+  .g-sec-row .g-undo{ margin:0; }
+  .g-next .n2{ font-size:24px; font-weight:800; }
+  .g-next .n3{ font-size:18px !important; font-weight:600 !important; }
 </style>
 </head>
 <body>
@@ -794,7 +823,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-11-22.2";
+  var APP_VERSION = "2026-11-26.1";
   // Règles de progression : texte global, modifiable depuis l'écran de séance (settings.progressionRules).
   var DEFAULT_PROGRESSION_RULES = "La règle de progression à appliquer\nPour tes exercices avec une cible de 8 à 10 répétitions :\nSi tu fais 8 répétitions propres, garde la même charge.\nSi tu atteins 10 répétitions sur toutes les séries, avec environ 1 à 2 répétitions encore possibles, augmente légèrement la charge à la prochaine séance.\nSi tu perds trop de répétitions d'une série à l'autre, ou si la technique se dégrade, conserve la charge et ajuste le repos.\nPour la presse, avec une cible de 10 à 12 répétitions, applique la même règle sur cette plage.";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
@@ -2669,12 +2698,12 @@
   }
   function guidedTopHTML(session){
     var warmTop = gWarmView();
-    return '<div class="g-top'+(warmTop?' warm':'')+'">'+
-      '<div class="g-toprow"><span class="g-live"><i></i>'+(warmTop ? '🔥 Échauffement' : 'Séance en cours')+'</span>'+
-      '<span class="g-clock" aria-label="Temps total de la séance">Total <b id="runClock">'+formatClock(runElapsed())+'</b></span></div>'+
+    return '<div class="g-top'+(warmTop?' warm':'')+'">'+(warmTop ? '<span class="g-live"><i></i>Échauffement</span>' : '')+
+      '<div class="g-toprow"><button class="g-quit" data-action="guidedquitrequest">Quitter</button>'+
+      '<span class="g-clock" aria-label="Temps total de la séance">Total <b id="runClock">'+formatClock(runElapsed())+'</b></span>'+
+      '<span class="g-icons"><button class="g-ic" data-action="togglehowto" aria-label="Guide technique">'+'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>'+
+      '<button class="g-ic" data-action="togglerules" aria-label="Règles de progression">'+'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></button></span></div>'+
       guidedProgressBarHTML(session)+
-      '<div class="g-btnrow"><button class="howto-btn" data-action="togglehowto">📋 Guide technique</button>'+
-      '<button class="howto-btn" data-action="togglerules">📈 Règles de progression</button></div>'+
       '</div>';
   }
   function renderGuided(){
@@ -2720,7 +2749,7 @@
         '</div></div>';
     }
 
-    var adjustBtn = '<button class="g-adjust" data-action="guidedadjust">⚙️ Ajuster</button>';
+    var adjustBtn = '<button class="g-adjust" data-action="guidedadjust">Ajuster</button>';
     var adjustOverlay = ui.guided.showAdjust ? adjustOverlayHTML(session) : "";
     var rulesOverlay = "";
     if(ui.guided.showRules){
@@ -2744,7 +2773,7 @@
     }
 
     // Le bouton « Annuler » réserve toujours sa place : plus aucun décalage de « Valider ».
-    var undoBtn = '<button class="g-undo'+(canGoBack?'':' ghost')+'" data-action="guidedgoback"'+(canGoBack?'':' tabindex="-1" aria-hidden="true" disabled')+'>'+ICON.undo+' Annuler la dernière série</button>';
+    var undoBtn = '<button class="g-undo'+(canGoBack?'':' ghost')+'" data-action="guidedgoback"'+(canGoBack?'':' tabindex="-1" aria-hidden="true" disabled')+'>'+ICON.undo+' Annuler la dernière</button>';
     var noteHTML = warm ? '' :
       '<textarea class="note-area guided-note" rows="1" placeholder="Note sur '+esc(ex.name)+'…" data-role="note" data-session="'+session.id+'" data-ex="'+(entry.id||entry.exerciseId)+'">'+esc(entry.note||"")+'</textarea>';
 
@@ -2773,12 +2802,9 @@
             '<div class="g-next"><span class="n1">Ensuite</span><span class="n2">'+nextTitle+'</span>'+(nextSub?'<span class="n3">'+nextSub+'</span>':'')+(nextLast?'<span class="n4">Dernière fois : '+esc(nextLast)+'</span>':'')+'</div>'+
           '</div>'+
         '</div>'+
-        '<div class="g-bottom">'+noteHTML+
+        '<div class="g-bottom g-secondary">'+
+          '<button class="validate-btn rest-skip" data-action="guidedskiprest">Passer le repos</button>'+
           '<div class="g-sec-row">'+undoBtn+adjustBtn+'</div>'+
-          '<div class="guided-btn-row">'+
-          '<button class="guided-btn guided-btn-quit" data-action="guidedquitrequest">Quitter</button>'+
-          '<button class="guided-btn guided-btn-skip" data-action="guidedskiprest">Passer le repos</button>'+
-          '</div>'+
         '</div>'+
         '</div>'+howToOverlay+rulesOverlay+adjustOverlay+quitChoiceOverlay;
     }
@@ -2807,16 +2833,13 @@
     else hint = 'Objectif : '+target.sets+' × '+target.reps+' × '+target.weight+' kg';
 
     var html = '<div class="guided-screen'+(warm?' warm':'')+'">'+guidedTopHTML(session)+'<div class="g-mid'+(flash?' rest-flash':'')+'">';
-    html += '<div class="guided-ex-name">'+esc(ex.name)+dupTag(session, entry)+'</div>';
     var sameKind = entries.filter(function(en){ return !!isWarmEntry(en)===warm; });
     var posIn = sameKind.indexOf(entry)+1;
     if(!warm || totalSets>1) html += '<div class="g-set">'+(warm?'Échauffement':'Exercice')+' '+posIn+'/'+sameKind.length+' · Série '+ui.guided.setNumber+'/'+totalSets+'</div>';
+    html += '<div class="guided-ex-name">'+esc(ex.name)+dupTag(session, entry)+'</div>';
     var lastTxt = warm ? "" : lastTimeText(entry.exerciseId);
     if(lastTxt) html += '<div class="g-last">Dernière fois : '+esc(lastTxt)+'</div>';
-    if(!warm && !cardio && mode==="load"){
-      var bwE = isBodyweight(ex);
-      html += '<div class="g-big">'+((bwE && !(target.weight>0)) ? '× '+target.reps : fmtNum(target.weight||0)+' <small>kg</small> × '+(target.reps||0))+'</div>';
-    } else html += '<div class="g-hint">'+hint+'</div>';
+    if(warm || cardio || mode!=="load") html += '<div class="g-hint">'+hint+'</div>';
     if(mode==="timed"){
       html += '<div class="set-stopwatch-big timed'+(timedRunning?' running':'')+'" id="setStopwatch">'+formatTime(timedRunning ? Math.ceil(Math.max(0,(ui.guided.timedEndsAt-Date.now())/1000)) : seconds)+'</div>';
     } else if(mode!=="done"){
@@ -2864,11 +2887,8 @@
     }
     // Zone principale (Valider) nettement séparée du groupe « Annuler / Quitter / Passer » : pas de faux appuis.
     html += '<div class="g-act">'+noteHTML+mainBtn+'</div>';
-    html += '<div class="g-bottom g-secondary">'+'<div class="g-sec-row">'+undoBtn+adjustBtn+'</div>'+
-      '<div class="guided-btn-row">'+
-      '<button class="guided-btn guided-btn-quit" data-action="guidedquitrequest">Quitter</button>'+
-      '<button class="guided-btn guided-btn-skip" data-action="guidedskipexercise">Passer cet exercice</button>'+
-      '</div></div>';
+    html += '<div class="g-bottom g-secondary"><div class="g-sec-row">'+undoBtn+adjustBtn+
+      '<button class="g-link" data-action="guidedskipexercise">Passer</button></div></div>';
     html += '</div>';
     html += howToOverlay;
     html += rulesOverlay;
