@@ -677,6 +677,22 @@
   .g-sec-row .g-undo{ margin:0; }
   .g-next .n2{ font-size:24px; font-weight:800; }
   .g-next .n3{ font-size:18px !important; font-weight:600 !important; }
+
+  /* v2026-11-26.2 : correctifs après captures iPhone du 26/11 */
+  .g-set, .guided-ex-name, .g-last, .g-hint, .set-stopwatch-big, .g-mid .stepper-row{ flex:none; }
+  .g-mid .stepper-row{ gap:0; margin:0 0 8px; }
+  .g-mid .stepper-label{ margin:0; line-height:1.2; }
+  .g-mid .stepper button{ width:48px; height:48px; font-size:24px; }
+  .g-mid .stepper input{ font-size:40px; height:48px; line-height:1; padding:0; }
+  .g-mid .set-stopwatch-big:not(.timed){ margin:10px 0 10px; }
+  .g-top .guided-progress-fill{ background:var(--chalk); }
+  .g-top.warm .guided-progress-fill{ background:var(--warm); }
+  .g-bottom .guided-note{ height:52px; min-height:52px; max-height:none; resize:none; overflow:hidden; white-space:pre; padding:14px 16px; border-radius:14px; line-height:22px; font-size:15px; box-sizing:border-box; margin-bottom:12px; }
+  .g-bottom .guided-note:focus{ height:150px; white-space:pre-wrap; overflow:auto; }
+  .g-undo.ghost{ visibility:visible !important; opacity:.35; }
+  .g-mid.rest{ transform:translateY(-70px); }
+  .guided-screen .g-mid.rest .g-after{ transform:translateY(86px) !important; }
+  button[data-action^="close"]{ border:0 !important; background:#ece7de !important; border-radius:14px !important; min-height:52px; font-size:16px; font-weight:600; color:var(--chalk) !important; }
 </style>
 </head>
 <body>
@@ -823,7 +839,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-11-26.1";
+  var APP_VERSION = "2026-11-26.2";
   // Règles de progression : texte global, modifiable depuis l'écran de séance (settings.progressionRules).
   var DEFAULT_PROGRESSION_RULES = "La règle de progression à appliquer\nPour tes exercices avec une cible de 8 à 10 répétitions :\nSi tu fais 8 répétitions propres, garde la même charge.\nSi tu atteins 10 répétitions sur toutes les séries, avec environ 1 à 2 répétitions encore possibles, augmente légèrement la charge à la prochaine séance.\nSi tu perds trop de répétitions d'une série à l'autre, ou si la technique se dégrade, conserve la charge et ajuste le repos.\nPour la presse, avec une cible de 10 à 12 répétitions, applique la même règle sur cette plage.";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
@@ -2665,6 +2681,15 @@
     if(groups.length>3){ var top = rows.reduce(function(m,h){ return (h.weight>m.weight || (h.weight===m.weight && h.reps>m.reps)) ? h : m; }, rows[0]); return rows.length+" séries · "+lab(top); }
     return groups.map(function(g){ return g.n>1 ? g.n+" × "+g.l : g.l; }).join(" · ");
   }
+  // Texte lisible d'UNE série (« 50 kg × 12 », « 12 reps », « 10 min · 8,5 km/h »), sans « ×0kg » ni « ×0 km ».
+  function perSetText(ex, target){
+    if(isCardio(ex)) return target.duration+' min · '+target.speed+' km/h'+(target.distance>0 ? ' · '+target.distance+' km' : '');
+    if(target.mode==="timed") return (target.seconds||30)+' s';
+    if(target.mode==="reps") return (target.reps||10)+' reps';
+    if(target.mode==="done") return 'à faire';
+    var w = target.weight||0, r = target.reps||0;
+    return w>0 ? fmtNum(w)+' kg × '+r : r+' rép'+(r>1 ? 's' : '');
+  }
   function targetSummary(ex, target){
     if(isCardio(ex)) return target.duration+'min × '+target.speed+'km/h × '+target.distance+'km';
     if(target.mode==="timed") return (target.sets>1 ? target.sets+' × ' : '')+(target.seconds||30)+' s';
@@ -2698,7 +2723,7 @@
   }
   function guidedTopHTML(session){
     var warmTop = gWarmView();
-    return '<div class="g-top'+(warmTop?' warm':'')+'">'+(warmTop ? '<span class="g-live"><i></i>Échauffement</span>' : '')+
+    return '<div class="g-top'+(warmTop?' warm':'')+'">'+
       '<div class="g-toprow"><button class="g-quit" data-action="guidedquitrequest">Quitter</button>'+
       '<span class="g-clock" aria-label="Temps total de la séance">Total <b id="runClock">'+formatClock(runElapsed())+'</b></span>'+
       '<span class="g-icons"><button class="g-ic" data-action="togglehowto" aria-label="Guide technique">'+'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>'+
@@ -2782,13 +2807,13 @@
       var nextTitle, nextSub, nextLast = "";
       if(ui.guided.setNumber<=totalSets){
         nextTitle = esc(ex.name)+dupTag(session, entry);
-        nextSub = (totalSets>1 ? 'Série '+ui.guided.setNumber+'/'+totalSets+' · ' : '')+targetSummary(ex, target);
+        nextSub = (totalSets>1 ? 'Série '+ui.guided.setNumber+'/'+totalSets+' · ' : '')+perSetText(ex, target);
         nextLast = warm ? "" : lastTimeText(entry.exerciseId);
       } else {
         var nextEntry = entries[ui.guided.entryIndex+1];
         var nextEx = nextEntry ? getExercise(nextEntry.exerciseId) : null;
         nextTitle = nextEx ? esc(nextEx.name)+dupTag(session, nextEntry) : 'Fin de séance';
-        nextSub = (nextEx && nextEntry) ? targetSummary(nextEx, nextEntry.target||{}) : '';
+        nextSub = (nextEx && nextEntry) ? (((nextEntry.target||{}).sets>1 && !isCardio(nextEx)) ? 'Série 1/'+nextEntry.target.sets+' · ' : '')+perSetText(nextEx, nextEntry.target||{}) : '';
         nextLast = (nextEx && nextEntry && !isWarmEntry(nextEntry)) ? lastTimeText(nextEntry.exerciseId) : "";
       }
       return '<div class="guided-screen'+(ui.guided.restFromWarm?' warm':'')+'">'+
@@ -2802,7 +2827,7 @@
             '<div class="g-next"><span class="n1">Ensuite</span><span class="n2">'+nextTitle+'</span>'+(nextSub?'<span class="n3">'+nextSub+'</span>':'')+(nextLast?'<span class="n4">Dernière fois : '+esc(nextLast)+'</span>':'')+'</div>'+
           '</div>'+
         '</div>'+
-        '<div class="g-bottom g-secondary">'+
+        '<div class="g-bottom g-secondary">'+noteHTML+
           '<button class="validate-btn rest-skip" data-action="guidedskiprest">Passer le repos</button>'+
           '<div class="g-sec-row">'+undoBtn+adjustBtn+'</div>'+
         '</div>'+
@@ -2825,17 +2850,16 @@
     var seconds = target.seconds || 30;
     var timedRunning = (mode==="timed") && !!ui.guided.timedEndsAt;
     var hint;
-    if(cardio) hint = 'Objectif : '+target.duration+' min × '+target.speed+' km/h × '+target.distance+' km';
+    if(cardio) hint = 'Objectif : '+perSetText(ex, target);
     else if(mode==="timed") hint = 'Objectif : '+seconds+' s';
     else if(mode==="reps") hint = 'Objectif : '+(target.reps||0)+' répétitions';
     else if(mode==="done") hint = 'À faire une fois';
-    else if(isBodyweight(ex)) hint = 'Objectif : '+target.sets+' × '+target.reps+' reps'+(target.weight>0 ? ' + '+target.weight+' kg' : '');
-    else hint = 'Objectif : '+target.sets+' × '+target.reps+' × '+target.weight+' kg';
+    else hint = 'Objectif : '+perSetText(ex, target);
 
     var html = '<div class="guided-screen'+(warm?' warm':'')+'">'+guidedTopHTML(session)+'<div class="g-mid'+(flash?' rest-flash':'')+'">';
     var sameKind = entries.filter(function(en){ return !!isWarmEntry(en)===warm; });
     var posIn = sameKind.indexOf(entry)+1;
-    if(!warm || totalSets>1) html += '<div class="g-set">'+(warm?'Échauffement':'Exercice')+' '+posIn+'/'+sameKind.length+' · Série '+ui.guided.setNumber+'/'+totalSets+'</div>';
+    html += '<div class="g-set">'+(warm?'Échauffement':'Exercice')+' '+posIn+'/'+sameKind.length+((!warm || totalSets>1) ? ' · Série '+ui.guided.setNumber+'/'+totalSets : '')+'</div>';
     html += '<div class="guided-ex-name">'+esc(ex.name)+dupTag(session, entry)+'</div>';
     var lastTxt = warm ? "" : lastTimeText(entry.exerciseId);
     if(lastTxt) html += '<div class="g-last">Dernière fois : '+esc(lastTxt)+'</div>';
@@ -3215,6 +3239,7 @@
 
   function autoSizeTextareas(){
     document.querySelectorAll(".note-area").forEach(function(ta){
+      if(ta.classList.contains("guided-note")){ ta.style.height = ""; return; }
       ta.style.height = "auto";
       ta.style.height = ta.scrollHeight + "px";
     });
@@ -3895,7 +3920,7 @@
       render();
       var el = document.getElementById("exSearch");
       if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} }
-    } else if(t.classList.contains("note-area")){
+    } else if(t.classList.contains("note-area") && !t.classList.contains("guided-note")){
       t.style.height = "auto";
       t.style.height = t.scrollHeight + "px";
     }
