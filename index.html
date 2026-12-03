@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#141416">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src https://www.youtube-nocookie.com;">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.png">
 <title>Fonte — Suivi musculation</title>
@@ -693,6 +693,13 @@
   .g-mid.rest{ transform:translateY(-70px); }
   .guided-screen .g-mid.rest .g-after{ transform:translateY(86px) !important; }
   button[data-action^="close"]{ border:0 !important; background:#ece7de !important; border-radius:14px !important; min-height:52px; font-size:16px; font-weight:600; color:var(--chalk) !important; }
+
+  /* v2026-11-26.3 : guide technique en vidéo */
+  .vid-wrap{ width:min(236px,62vw); aspect-ratio:9/16; margin:12px auto 8px; border-radius:18px; overflow:hidden; background:#1d1b18; }
+  .vid{ width:100%; height:100%; border:0; display:block; }
+  .vid-note{ text-align:center; font-size:14px; color:var(--dim); margin:0 0 6px; }
+  .vid-row{ display:flex; justify-content:center; gap:8px; margin-bottom:12px; }
+  .vid-btn{ min-height:44px; padding:0 18px; border-radius:22px; border:1.5px solid var(--border); background:none; font-size:15px; font-weight:600; color:var(--chalk); }
 </style>
 </head>
 <body>
@@ -839,7 +846,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-11-26.2";
+  var APP_VERSION = "2026-11-26.3";
   // Règles de progression : texte global, modifiable depuis l'écran de séance (settings.progressionRules).
   var DEFAULT_PROGRESSION_RULES = "La règle de progression à appliquer\nPour tes exercices avec une cible de 8 à 10 répétitions :\nSi tu fais 8 répétitions propres, garde la même charge.\nSi tu atteins 10 répétitions sur toutes les séries, avec environ 1 à 2 répétitions encore possibles, augmente légèrement la charge à la prochaine séance.\nSi tu perds trop de répétitions d'une série à l'autre, ou si la technique se dégrade, conserve la charge et ajuste le repos.\nPour la presse, avec une cible de 10 à 12 répétitions, applique la même règle sur cette plage.";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
@@ -1577,6 +1584,19 @@
       sharedEntries(e.exerciseId, e).forEach(function(o){ o.note = note; });
     }
     save();
+  }
+  // Vidéo du guide technique (YouTube, intégrée en muet). Test : un exercice câblé par défaut ; champ `ex.video` prévu pour la suite.
+  var DEFAULT_VIDEOS = {"développé incliné haltères":"wj_zXKF7Mh0"};
+  function videoIdFor(ex){
+    var src = (ex && ex.video) || DEFAULT_VIDEOS[String(ex && ex.name || "").trim().toLowerCase()] || "";
+    var m = /(?:shorts\/|youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/.exec(src); if(m) return m[1];
+    return /^[A-Za-z0-9_-]{11}$/.test(src) ? src : "";
+  }
+  function videoEmbedHTML(id){
+    var u = "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&mute=1&loop=1&playlist="+id+"&playsinline=1&controls=1&rel=0&modestbranding=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);
+    return '<div class="vid-wrap"><iframe class="vid" src="'+u+'" title="Vidéo du guide technique" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
+      '<div class="vid-note">Muet · en boucle · s’arrête à la fermeture</div>'+
+      '<div class="vid-row"><button class="vid-btn" data-action="videosound">Activer le son</button><button class="vid-btn" data-action="howtotext">Voir le texte</button></div>';
   }
   function setHowTo(exId, text){
     var ex = getExercise(exId);
@@ -2769,7 +2789,9 @@
     if(ui.guided.showHowTo){
       howToOverlay = '<div class="howto-overlay" data-action="closehowto"><div class="howto-modal" data-action="noop">'+
         '<div class="howto-modal-title">'+esc(ex.name)+'</div>'+
-        '<textarea class="howto-edit-area" placeholder="Comment faire cet exercice… (modifiable)" data-role="howto" data-ex="'+entry.exerciseId+'">'+esc(ex.howTo||"")+'</textarea>'+
+        ((videoIdFor(ex) && !ui.guided.howtoText && navigator.onLine!==false) ? videoEmbedHTML(videoIdFor(ex)) :
+          ((videoIdFor(ex) && navigator.onLine===false ? '<div class="vid-note">Vidéo indisponible hors ligne</div>' : '')+
+          '<textarea class="howto-edit-area" placeholder="Comment faire cet exercice… (modifiable)" data-role="howto" data-ex="'+entry.exerciseId+'">'+esc(ex.howTo||"")+'</textarea>'))+
         '<button class="cta-btn" data-action="closehowto">Fermer</button>'+
         '</div></div>';
     }
@@ -3687,11 +3709,16 @@
       save();
       ui.tab = "seance"; ui.editingWarmupId=null;
       render();
+    } else if(action==="howtotext"){
+      ui.guided.howtoText = true; render();
+    } else if(action==="videosound"){
+      var vf = document.querySelector(".vid");
+      if(vf && vf.contentWindow){ vf.contentWindow.postMessage(JSON.stringify({event:"command",func:"unMute",args:[]}), "https://www.youtube-nocookie.com"); vf.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[100]}), "https://www.youtube-nocookie.com"); var vb = document.querySelector('[data-action="videosound"]'); if(vb) vb.style.display = "none"; }
     } else if(action==="togglehowto"){
-      ui.guided.showHowTo = !ui.guided.showHowTo;
+      ui.guided.showHowTo = !ui.guided.showHowTo; ui.guided.howtoText = false;
       render();
     } else if(action==="closehowto"){
-      ui.guided.showHowTo = false;
+      ui.guided.showHowTo = false; ui.guided.howtoText = false;
       render();
     } else if(action==="restminus"){
       guidedRestAdjust(-15);
