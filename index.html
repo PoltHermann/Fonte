@@ -700,6 +700,10 @@
   .vid-note{ text-align:center; font-size:14px; color:var(--dim); margin:0 0 6px; }
   .vid-row{ display:flex; justify-content:center; gap:8px; margin-bottom:12px; }
   .vid-btn{ min-height:44px; padding:0 18px; border-radius:22px; border:1.5px solid var(--border); background:none; font-size:15px; font-weight:600; color:var(--chalk); }
+
+  /* v2026-12-14.1 : note de séance = 4 lignes visibles (compromis), défilement au-delà, plus haute au focus */
+  .g-act .guided-note, .g-bottom .guided-note{ height:116px; min-height:116px; overflow-y:auto; white-space:pre-wrap; }
+  .g-act .guided-note:focus, .g-bottom .guided-note:focus{ height:190px; }
 </style>
 </head>
 <body>
@@ -846,7 +850,7 @@
   }
 
   // ── État persistant : chargement sûr, réparation, mesure du stockage ──────────
-  var APP_VERSION = "2026-11-26.3";
+  var APP_VERSION = "2026-12-14.1";
   // Règles de progression : texte global, modifiable depuis l'écran de séance (settings.progressionRules).
   var DEFAULT_PROGRESSION_RULES = "La règle de progression à appliquer\nPour tes exercices avec une cible de 8 à 10 répétitions :\nSi tu fais 8 répétitions propres, garde la même charge.\nSi tu atteins 10 répétitions sur toutes les séries, avec environ 1 à 2 répétitions encore possibles, augmente légèrement la charge à la prochaine séance.\nSi tu perds trop de répétitions d'une série à l'autre, ou si la technique se dégrade, conserve la charge et ajuste le repos.\nPour la presse, avec une cible de 10 à 12 répétitions, applique la même règle sur cette plage.";
   var stateChars = 0, otherChars = 0, loadNotice = null, repairedCount = 0, idsAssigned = 0;
